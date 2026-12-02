@@ -80,7 +80,7 @@ export default async function ProjectsPage({ searchParams }: Args) {
           <div className="absolute inset-0 bg-gradient-to-b from-[rgba(20,18,15,0.6)] via-[rgba(20,18,15,0.2)] to-[rgba(20,18,15,0.85)]" />
         </div>
         <div className={`${wrap} relative flex flex-col gap-8 pb-14 sm:gap-10`}>
-          <p className="flex items-center gap-4 text-[11px] uppercase tracking-[0.4em]">
+          <p className="flex items-center gap-4 text-menu uppercase tracking-[0.4em]">
             <span className="h-px w-12 bg-accent" aria-hidden />
             {editorial?.eyebrow}
           </p>
@@ -89,7 +89,7 @@ export default async function ProjectsPage({ searchParams }: Args) {
               {goldPhrase(editorial?.heading, editorial?.headingAccent)}
             </h1>
             {hero?.projectTitle && (
-              <span className="text-[11px] uppercase tracking-[0.3em] text-[#f5f2ec]/85">
+              <span className="text-menu uppercase tracking-[0.3em] text-[#f5f2ec]/85">
                 {copy.pictured.replace('{name}', hero.projectTitle)}
               </span>
             )}
@@ -102,9 +102,9 @@ export default async function ProjectsPage({ searchParams }: Args) {
         className={`${wrap} flex scroll-mt-24 flex-col gap-11 py-[clamp(96px,10vw,150px)]`}
       >
         {editorial?.intro ? (
-          <p className="max-w-xl text-[15px] leading-8 text-[#5c564d]">{editorial.intro}</p>
+          <p className="max-w-xl text-copy leading-8 text-foreground">{editorial.intro}</p>
         ) : null}
-        <div className="grid grid-cols-2 border border-foreground text-[12px] uppercase tracking-[0.28em]">
+        <div className="grid grid-cols-2 border border-foreground text-menu uppercase tracking-[0.28em]">
           <Link
             href={chipHref({ ...filters, space: undefined }, 'project')}
             aria-current={mode === 'project' ? 'page' : undefined}
@@ -133,7 +133,7 @@ export default async function ProjectsPage({ searchParams }: Args) {
           <div className="flex flex-col gap-8">
             <div className="flex flex-col gap-4">
               {editorial?.typeHeading ? (
-                <p className="font-serif text-lg italic text-[#5c564d]">{editorial.typeHeading}</p>
+                <p className="font-serif text-lg italic text-foreground">{editorial.typeHeading}</p>
               ) : null}
               <div className="flex flex-wrap gap-2.5">
                 {typeOptions.map((type) => (
@@ -149,7 +149,7 @@ export default async function ProjectsPage({ searchParams }: Args) {
             </div>
             <div className="flex flex-col gap-4">
               {editorial?.filterHeading ? (
-                <p className="font-serif text-lg italic text-[#5c564d]">{editorial.filterHeading}</p>
+                <p className="font-serif text-lg italic text-foreground">{editorial.filterHeading}</p>
               ) : null}
               <div className="flex flex-wrap items-center gap-2">
                 <StyleChip
@@ -200,8 +200,8 @@ export default async function ProjectsPage({ searchParams }: Args) {
                       />
                     </div>
                     <div className="flex flex-col gap-1.5 border-t border-[#c9c0b0] pt-4">
-                      <span className="font-serif text-[28px] leading-tight">{project.title}</span>
-                      <span className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
+                      <span className="font-serif text-[28px] font-light leading-tight">{project.title}</span>
+                      <span className="text-menu uppercase tracking-[0.24em] text-muted-foreground">
                         {labelForProjectType(project.type, editorial?.types)}
                         {project.location ? ` · ${project.location}` : ''}
                       </span>
@@ -300,7 +300,7 @@ export default async function ProjectsPage({ searchParams }: Args) {
           className={`${wrap} flex flex-col items-center gap-8 py-[clamp(100px,11vw,170px)] text-center`}
         >
           {editorial?.bandEyebrow ? (
-            <p className="text-[11px] uppercase tracking-[0.4em] text-accent">— {editorial.bandEyebrow}</p>
+            <p className="text-menu uppercase tracking-[0.4em] text-accent">— {editorial.bandEyebrow}</p>
           ) : null}
           {editorial?.bandHeading ? (
             <h2 className="max-w-[14ch] font-serif text-[clamp(44px,5.6vw,92px)] font-light leading-none">
@@ -311,7 +311,7 @@ export default async function ProjectsPage({ searchParams }: Args) {
             <Button
               asChild
               variant="enquiry"
-              className="h-auto rounded-none px-10 py-5 text-[11px] font-normal uppercase tracking-[0.3em] shadow-none"
+              className="h-auto rounded-none px-10 py-5 text-menu font-normal uppercase tracking-[0.3em] shadow-none"
             >
               <Link href={editorial.enquireUrl}>{editorial.enquireLabel}</Link>
             </Button>

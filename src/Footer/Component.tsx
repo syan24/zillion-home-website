@@ -21,7 +21,7 @@ export async function Footer() {
     { name: copy.footer.terms, href: '/terms' },
   ]
 
-  const columnLabel = 'mb-1.5 text-[10px] uppercase tracking-[0.34em] text-accent'
+  const columnLabel = 'mb-1.5 text-label uppercase tracking-[0.34em] text-accent'
   const itemClass = 'text-sm text-footer-foreground transition-colors hover:text-[#efe9de]'
 
   return (

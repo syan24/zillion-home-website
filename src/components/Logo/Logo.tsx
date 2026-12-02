@@ -25,7 +25,7 @@ export const Logo = ({ className, variant = 'dark', detail }: Props) => {
       </span>
       <span
         className={cn(
-          'text-[9px] uppercase tracking-[0.5em] opacity-70',
+          'text-[11px] uppercase tracking-[0.42em]',
           light ? 'text-[#efe9de]' : 'text-current',
         )}
       >

@@ -47,7 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link href="/favicon.ico" rel="icon" sizes="32x32" />
         <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
       </head>
-      <body className="bg-background font-sans font-light antialiased text-foreground">
+      <body className="bg-background font-sans font-normal antialiased text-foreground">
         <Providers>
           <AdminBar
             adminBarProps={{

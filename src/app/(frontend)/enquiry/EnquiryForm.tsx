@@ -25,9 +25,9 @@ import { OptionIcon } from './OptionIcon'
 
 type EnquiryCopy = Messages['enquiry']
 
-const labelClass = 'text-[10px] uppercase tracking-[0.32em] text-muted-foreground'
+const labelClass = 'text-label uppercase tracking-[0.32em] text-foreground'
 const fieldClass =
-  'w-full border-0 border-b border-[#c9c0b0] bg-transparent px-0 py-2.5 text-[17px] text-foreground rounded-none shadow-none placeholder:text-[#a39b8f] focus:border-accent-tan focus:outline-none focus:ring-0'
+  'w-full border-0 border-b border-[#c9c0b0] bg-transparent px-0 py-2.5 text-copy text-foreground rounded-none shadow-none placeholder:text-placeholder focus:border-accent-tan focus:outline-none focus:ring-0'
 
 function formatBytes(size: number) {
   if (size < 1024 * 1024) return `${Math.max(1, Math.round(size / 1024))} KB`
@@ -335,7 +335,7 @@ export function EnquiryForm({
     return (
       <div className="flex flex-col gap-7 pt-[8vh]">
         {storedName ? (
-          <p className="font-serif text-[22px] italic text-accent-tan">
+          <p className="font-serif text-[22px] italic text-foreground">
             {copy.thanksName.replace('{name}', storedName)}
           </p>
         ) : null}
@@ -350,14 +350,14 @@ export function EnquiryForm({
         <div className="flex flex-wrap gap-4 pt-2">
           <Button
             asChild
-            className="h-auto rounded-none px-9 py-5 text-[11px] uppercase tracking-[0.3em]"
+            className="h-auto rounded-none px-9 py-5 text-menu uppercase tracking-[0.3em]"
           >
             <Link href="/projects">{copy.viewProjects}</Link>
           </Button>
           <Button
             type="button"
             variant="outline"
-            className="h-auto rounded-none border-foreground bg-transparent px-9 py-5 text-[11px] uppercase tracking-[0.3em] shadow-none"
+            className="h-auto rounded-none border-foreground bg-transparent px-9 py-5 text-menu uppercase tracking-[0.3em] shadow-none"
             onClick={startAnother}
           >
             {copy.submitAnother}
@@ -437,7 +437,7 @@ export function EnquiryForm({
           <Button
             type="submit"
             size="lg"
-            className="h-auto rounded-none px-11 py-5 text-[11px] uppercase tracking-[0.3em] hover:bg-accent-tan"
+            className="h-auto rounded-none px-11 py-5 text-menu uppercase tracking-[0.3em] hover:bg-accent-tan"
             disabled={isSubmitting}
           >
             {isSubmitting ? progress || copy.submitting : form.submitButtonLabel}
@@ -510,7 +510,7 @@ function FieldControl({
       <div>
         <p className={cn(labelClass, 'mb-4', issue && 'text-error')}>
           {label}
-          {field.required ? <span className="text-accent-tan"> *</span> : null}
+          {field.required ? <span className="text-foreground"> *</span> : null}
         </p>
         <div className="flex flex-wrap gap-2.5">
           {(field.options || []).map((option) => {
@@ -519,7 +519,7 @@ function FieldControl({
               <label
                 key={option.value}
                 className={cn(
-                  'cursor-pointer border px-5 py-2.5 text-[13px] tracking-wide transition-colors',
+                  'cursor-pointer border px-5 py-2.5 text-sm tracking-wide transition-colors',
                   checked
                     ? 'border-primary bg-primary text-primary-foreground'
                     : 'border-[#c9c0b0] bg-transparent text-foreground',
@@ -556,7 +556,7 @@ function FieldControl({
         <div>
           <p className={cn(labelClass, 'mb-4', issue && 'text-error')}>
             {label}
-            {field.required ? <span className="text-accent-tan"> *</span> : null}
+            {field.required ? <span className="text-foreground"> *</span> : null}
           </p>
           <div
             className={cn(
@@ -604,7 +604,7 @@ function FieldControl({
       <div>
         <label htmlFor={name} className={cn(labelClass, 'mb-2.5 block', issue && 'text-error')}>
           {label}
-          {field.required ? <span className="text-accent-tan"> *</span> : null}
+          {field.required ? <span className="text-foreground"> *</span> : null}
         </label>
         <select
           id={name}
@@ -636,7 +636,7 @@ function FieldControl({
           />
           <span>
             {label}
-            {field.required ? <span className="text-accent-tan"> *</span> : null}
+            {field.required ? <span className="text-foreground"> *</span> : null}
           </span>
         </label>
         {error ? <p className="text-sm text-error mt-2">{error}</p> : null}
@@ -674,7 +674,7 @@ function FieldControl({
                 event.target.value = ''
               }}
             />
-            <p className="font-serif text-[22px]">{label}</p>
+            <p className="font-serif text-[22px] font-light">{label}</p>
             <p className="mt-2 text-xs tracking-wide text-muted-foreground">{copy.uploadTypes}</p>
           </label>
         </div>
@@ -713,7 +713,7 @@ function FieldControl({
     <div>
       <label htmlFor={name} className={cn(labelClass, 'mb-2.5 block', issue && 'text-error')}>
         {label}
-        {field.required ? <span className="text-accent-tan"> *</span> : null}
+        {field.required ? <span className="text-foreground"> *</span> : null}
       </label>
       {multiline ? (
         <textarea

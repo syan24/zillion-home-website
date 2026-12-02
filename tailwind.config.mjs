@@ -6,8 +6,21 @@ const config = {
         DEFAULT: {
           css: [
             {
-              '--tw-prose-body': 'var(--text)',
-              '--tw-prose-headings': 'var(--text)',
+              '--tw-prose-body': 'var(--foreground)',
+              '--tw-prose-headings': 'var(--foreground)',
+              '--tw-prose-lead': 'var(--foreground)',
+              '--tw-prose-links': 'var(--foreground)',
+              '--tw-prose-bold': 'var(--foreground)',
+              '--tw-prose-counters': 'var(--foreground)',
+              '--tw-prose-bullets': 'var(--foreground)',
+              '--tw-prose-quotes': 'var(--foreground)',
+              '--tw-prose-quote-borders': 'var(--accent)',
+              '--tw-prose-captions': 'var(--foreground)',
+              '--tw-prose-code': 'var(--foreground)',
+              '--tw-prose-th-borders': 'var(--border)',
+              '--tw-prose-td-borders': 'var(--border)',
+              fontSize: '1.0625rem',
+              lineHeight: '1.75',
               h1: {
                 fontWeight: 'normal',
                 marginBottom: '0.25em',
