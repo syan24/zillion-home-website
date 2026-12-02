@@ -722,7 +722,7 @@ export function ProcessSection({
                     →
                   </span>
                 )}
-                <h3 className="font-serif text-copy tracking-wide">
+                <h3 className="font-serif text-[22px] leading-normal tracking-wide">
                   <span className="text-foreground">{String(index + 1).padStart(2, '0')}</span>
                   <span className="text-muted-foreground"> / </span>
                   <span>{step.title}</span>
