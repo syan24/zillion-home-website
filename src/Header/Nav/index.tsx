@@ -22,10 +22,10 @@ interface HeaderNavProps {
   onDark?: boolean
 }
 
-/** Design Canvas header nav: Jost 300, 11px, 0.24em tracking, uppercase. */
-const menuType = 'font-sans text-[11px] font-light uppercase tracking-[0.24em]'
+/** Header nav. --text-menu is 13px; regular weight keeps the near-black ink from looking washed out. */
+const menuType = 'font-sans text-menu font-normal uppercase tracking-[0.2em]'
 
-const linkClass = cn(menuType, 'text-current no-underline transition-opacity hover:no-underline hover:opacity-70')
+const linkClass = cn(menuType, 'text-current no-underline transition-opacity hover:no-underline hover:opacity-80')
 
 export const HeaderNav: React.FC<HeaderNavProps> = ({ data, locale, mobile = false, onDark = false }) => {
   const copy = getMessages(locale)
@@ -63,11 +63,11 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({ data, locale, mobile = fal
       </div>
 
       <div className={cn(mobile ? 'flex flex-col gap-3 border-t border-border pt-3' : 'flex items-center gap-5')}>
-        <div className={cn(menuType, 'flex items-center gap-2.5 opacity-80')}>
+        <div className={cn(menuType, 'flex items-center gap-2.5')}>
           <form action={setLocale.bind(null, 'en')}>
             <button
               type="submit"
-              className={cn(menuType, 'transition-opacity', locale === 'en' ? 'opacity-100' : 'opacity-60 hover:opacity-100')}
+              className={cn(menuType, 'transition-opacity', locale === 'en' ? 'opacity-100' : 'opacity-80 hover:opacity-100')}
               aria-label={copy.switchToEnglish}
               aria-pressed={locale === 'en'}
             >
@@ -78,7 +78,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({ data, locale, mobile = fal
           <form action={setLocale.bind(null, 'zh')}>
             <button
               type="submit"
-              className={cn(menuType, 'transition-opacity', locale === 'zh' ? 'opacity-100' : 'opacity-60 hover:opacity-100')}
+              className={cn(menuType, 'transition-opacity', locale === 'zh' ? 'opacity-100' : 'opacity-80 hover:opacity-100')}
               aria-label={copy.switchToChinese}
               aria-pressed={locale === 'zh'}
             >
@@ -157,7 +157,7 @@ function NavEntry({
         appearance="inline"
         className={cn(linkClass, 'inline-flex items-center gap-1.5', href && active(href) && 'border-b border-current pb-1')}
       >
-        <ChevronDown className="h-3 w-3 opacity-70" aria-hidden />
+        <ChevronDown className="h-3.5 w-3.5" aria-hidden />
       </CMSLink>
       <div className="invisible absolute left-0 top-full z-50 pt-3 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
         <div className="flex min-w-56 flex-col gap-3 border border-[#d9d2c5] bg-background px-5 py-4 text-foreground">

@@ -29,7 +29,7 @@ const photoScrim =
   'absolute inset-0 bg-gradient-to-b from-[rgba(20,18,15,0.6)] via-[rgba(20,18,15,0.22)] to-[rgba(20,18,15,0.85)]'
 const display = 'font-serif font-light tracking-[-0.01em]'
 const linkChrome =
-  'h-auto rounded-none px-10 py-5 text-[11px] font-normal uppercase tracking-[0.3em] shadow-none'
+  'h-auto rounded-none px-10 py-5 text-menu font-normal uppercase tracking-[0.3em] shadow-none'
 
 const romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
 const capabilityHrefs = ['/services#residential', '/services#commercial', '/services#joinery']
@@ -83,17 +83,17 @@ function Eyebrow({
 }) {
   if (!children) return null
   const color =
-    tone === 'photo' ? 'text-accent-gold' : tone === 'dark' ? 'text-accent' : 'text-accent-tan'
+    tone === 'photo' ? 'text-accent-gold' : tone === 'dark' ? 'text-accent' : 'text-foreground'
   if (rule) {
     return (
-      <p className={cn('flex items-center gap-4 text-[11px] uppercase tracking-[0.4em]', color)}>
+      <p className={cn('flex items-center gap-4 text-menu uppercase tracking-[0.4em]', color)}>
         <span className="h-px w-12 bg-accent" aria-hidden />
         {children}
       </p>
     )
   }
   const label = children.trim().startsWith('—') ? children : `— ${children}`
-  return <p className={cn('text-[11px] uppercase tracking-[0.4em]', color)}>{label}</p>
+  return <p className={cn('text-menu uppercase tracking-[0.4em]', color)}>{label}</p>
 }
 
 /** One flowing line. A stored newline must not force a break inside a display heading. */
@@ -211,7 +211,7 @@ export function HomeHero({
             <MarketingLinks links={extraLinks} tone="dark" />
           </div>
           {badges.length > 0 && (
-            <div className="flex flex-wrap gap-x-10 gap-y-3 text-[11px] uppercase tracking-[0.28em]">
+            <div className="flex flex-wrap gap-x-10 gap-y-3 text-menu uppercase tracking-[0.28em]">
               {badges.map((badge) => (
                 <span key={badge}>{badge}</span>
               ))}
@@ -272,7 +272,7 @@ export function ServiceCards({
                 />
                 <div className="flex flex-col gap-4 px-1 py-2 sm:pr-4">
                   <h3 className="font-serif text-[clamp(26px,2.4vw,34px)] font-normal leading-tight">{card.title}</h3>
-                  {card.description && <p className="text-[15px] leading-7 text-[#5c564d]">{card.description}</p>}
+                  {card.description && <p className="text-copy leading-7 text-foreground">{card.description}</p>}
                 </div>
               </article>
             ))}
@@ -292,7 +292,7 @@ export function ServiceCards({
           </div>
           <Link
             href="/services"
-            className="border-b border-current pb-1.5 text-[11px] uppercase tracking-[0.28em]"
+            className="border-b border-current pb-1.5 text-menu uppercase tracking-[0.28em]"
           >
             {eyebrow?.match(/[\u4e00-\u9fff]/) ? '全部服务' : 'All services'}
           </Link>
@@ -313,11 +313,11 @@ export function ServiceCards({
                 />
               </div>
               <div className="flex items-baseline gap-4 border-t border-[#c9c0b0] pt-5">
-                <span className="font-serif text-lg italic text-accent-tan">{romans[index] || index + 1}</span>
+                <span className="font-serif text-lg font-light italic text-accent-tan">{romans[index] || index + 1}</span>
                 <div className="flex flex-col gap-2.5">
                   <h3 className="font-serif text-[28px] font-normal leading-tight">{card.title}</h3>
                   {card.subtitle && <p className="text-sm text-muted-foreground">{card.subtitle}</p>}
-                  {card.description && <p className="text-sm leading-7 text-[#5c564d]">{card.description}</p>}
+                  {card.description && <p className="text-copy leading-7 text-foreground">{card.description}</p>}
                 </div>
               </div>
             </Link>
@@ -439,7 +439,7 @@ export function ProseSection({
               key={paragraph}
               className={
                 index === 0 && eyebrow
-                  ? 'font-serif text-[clamp(24px,2.2vw,32px)] leading-snug text-foreground'
+                  ? 'font-serif font-light text-[clamp(24px,2.2vw,32px)] leading-snug text-foreground'
                   : 'max-w-xl text-base leading-8 text-foreground-soft'
               }
             >
@@ -470,7 +470,7 @@ export function CapabilityList({
             <Eyebrow>{eyebrow}</Eyebrow>
             {heading && <h2 className={cn(display, 'text-[clamp(40px,4.6vw,72px)] leading-none')}>{heading}</h2>}
           </div>
-          <Link href="/services" className="border-b border-current pb-1.5 text-[11px] uppercase tracking-[0.28em]">
+          <Link href="/services" className="border-b border-current pb-1.5 text-menu uppercase tracking-[0.28em]">
             {heading?.match(/[\u4e00-\u9fff]/) ? '查看服务' : 'View services'}
           </Link>
         </div>
@@ -479,18 +479,18 @@ export function CapabilityList({
             const href = list.length === capabilityHrefs.length ? capabilityHrefs[index] : undefined
             const row = (
               <>
-                <span className="font-serif text-[22px] italic text-accent-tan">
+                <span className="font-serif text-[22px] font-light italic text-accent-tan">
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 <h3 className="font-serif text-[clamp(26px,2.6vw,40px)] font-normal leading-tight">{item.title}</h3>
-                <p className="text-[15px] leading-7 text-[#5c564d]">{item.description}</p>
+                <p className="text-copy leading-7 text-foreground">{item.description}</p>
                 <span className="text-right text-xl text-accent-tan" aria-hidden>
                   →
                 </span>
               </>
             )
             const className =
-              'grid grid-cols-[56px_minmax(0,1.3fr)] gap-x-4 gap-y-3 border-t border-[#c9c0b0] py-8 text-foreground transition-colors hover:text-accent-tan md:grid-cols-[90px_minmax(0,1.3fr)_minmax(0,1fr)_40px] md:items-baseline md:gap-12'
+              'grid grid-cols-[56px_minmax(0,1.3fr)] gap-x-4 gap-y-3 border-t border-[#c9c0b0] py-8 text-foreground md:grid-cols-[90px_minmax(0,1.3fr)_minmax(0,1fr)_40px] md:items-baseline md:gap-12'
             return href ? (
               <Link key={item.title || index} href={href} className={className}>
                 {row}
@@ -542,7 +542,7 @@ export function SplitFeature({
               className="bg-[#d9d2c5]"
             />
             {image?.alt && (
-              <span className="absolute bottom-0 right-0 bg-background py-4 pl-6 text-[11px] uppercase tracking-[0.3em] text-muted-foreground">
+              <span className="absolute bottom-0 right-0 bg-background py-4 pl-6 text-menu uppercase tracking-[0.3em] text-muted-foreground">
                 {image.alt}
               </span>
             )}
@@ -569,8 +569,8 @@ export function SplitFeature({
                   key={item.title}
                   className="grid gap-3 border-t border-border py-5 md:grid-cols-[minmax(0,200px)_minmax(0,1fr)] md:items-baseline md:gap-6"
                 >
-                  <span className="font-serif text-2xl">{item.title}</span>
-                  <span className="text-sm leading-7 text-[#5c564d]">{item.subtitle}</span>
+                  <span className="font-serif text-2xl font-light">{item.title}</span>
+                  <span className="text-copy leading-7 text-foreground">{item.subtitle}</span>
                 </div>
               ))}
             </div>
@@ -600,7 +600,7 @@ export function SplitFeature({
               index === bodyParagraphs.length - 1 && bodyParagraphs.length > 1 ? (
                 <p
                   key={paragraph}
-                  className="border-l border-accent-tan pl-6 font-serif text-2xl italic leading-snug text-foreground"
+                  className="border-l border-accent-tan pl-6 font-serif text-2xl font-light italic leading-snug text-foreground"
                 >
                   {paragraph}
                 </p>
@@ -639,7 +639,7 @@ export function SplitFeature({
               )}
             </h2>
           )}
-          <div className="max-w-xl space-y-4 text-[17px] leading-8 text-foreground-soft">
+          <div className="max-w-xl space-y-4 text-copy leading-8 text-foreground-soft">
             {paragraphs(body).map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
@@ -648,7 +648,7 @@ export function SplitFeature({
             <div className="grid max-w-xl grid-cols-2 gap-6 border-t border-border pt-7 sm:grid-cols-3">
               {items.slice(0, 3).map((item) => (
                 <div key={item.title} className="flex flex-col gap-2">
-                  <span className="font-serif text-[22px]">{item.title}</span>
+                  <span className="font-serif text-[22px] font-light">{item.title}</span>
                   {item.subtitle && <span className="text-xs tracking-wide text-muted-foreground">{item.subtitle}</span>}
                 </div>
               ))}
@@ -663,7 +663,7 @@ export function SplitFeature({
             className="bg-[#d9d2c5]"
           />
           {image?.alt && (
-            <span className="absolute bottom-0 left-0 bg-background py-4 pr-6 text-[11px] uppercase tracking-[0.3em] text-muted-foreground">
+            <span className="absolute bottom-0 left-0 bg-background py-4 pr-6 text-menu uppercase tracking-[0.3em] text-muted-foreground">
               {image.alt}
             </span>
           )}
@@ -722,12 +722,12 @@ export function ProcessSection({
                     →
                   </span>
                 )}
-                <h3 className="font-serif text-[15px] tracking-wide">
-                  <span className="text-accent-tan">{String(index + 1).padStart(2, '0')}</span>
+                <h3 className="font-serif text-copy tracking-wide">
+                  <span className="text-foreground">{String(index + 1).padStart(2, '0')}</span>
                   <span className="text-muted-foreground"> / </span>
                   <span>{step.title}</span>
                 </h3>
-                {step.description && <p className="text-sm leading-7 text-[#5c564d]">{step.description}</p>}
+                {step.description && <p className="text-copy leading-7 text-foreground">{step.description}</p>}
               </li>
             ))}
           </ol>
@@ -748,7 +748,7 @@ export function ProcessSection({
               {trustItems.map((item) => (
                 <div key={item.title} className="flex flex-col gap-4 text-center">
                   <h3 className="font-serif text-[26px] font-normal">{item.title}</h3>
-                  {item.description && <p className="text-sm leading-7 text-[#5c564d]">{item.description}</p>}
+                  {item.description && <p className="text-copy leading-7 text-foreground">{item.description}</p>}
                 </div>
               ))}
             </div>
@@ -775,7 +775,7 @@ export function CategoryBar({
         {heading && (
           <p className={cn(display, 'text-[clamp(36px,4.4vw,68px)] leading-[1.12]')}>{lines(heading, true)}</p>
         )}
-        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-[11px] uppercase tracking-[0.26em] text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-menu uppercase tracking-[0.26em] text-muted-foreground">
           {(items || []).map((item, index) => (
             <Fragment key={item.title || index}>
               {index > 0 && <span aria-hidden>·</span>}
@@ -873,9 +873,9 @@ export function ServiceDetails({
             <a
               key={service.anchor || service.title || index}
               href={service.anchor ? `#${service.anchor}` : '/services'}
-              className="flex items-baseline gap-3 border-t border-border py-5 pr-4 text-[11px] uppercase tracking-[0.26em]"
+              className="flex items-baseline gap-3 border-t border-border py-5 pr-4 text-menu uppercase tracking-[0.26em]"
             >
-              <span className="font-serif text-base lowercase italic tracking-normal text-accent-tan">
+              <span className="font-serif text-base lowercase italic tracking-normal text-foreground">
                 {romans[index]}
               </span>
               {service.title}
@@ -896,7 +896,7 @@ export function ServiceDetails({
             className={cn('bg-[#d9d2c5]', index % 2 === 1 && 'lg:order-2')}
           />
           <div className="flex flex-col gap-8">
-            <span className="font-serif text-[22px] italic text-accent-tan">
+            <span className="font-serif text-[22px] font-light italic text-accent-tan">
               {romans[index]}
               {service.subtitle ? ` — ${service.subtitle}` : ''}
             </span>
@@ -905,11 +905,11 @@ export function ServiceDetails({
             {!!service.features?.length && (
               <div>
                 {featuresLabel ? (
-                  <p className="pb-2.5 text-[10px] uppercase tracking-[0.34em] text-muted-foreground">{featuresLabel}</p>
+                  <p className="pb-2.5 text-label uppercase tracking-[0.34em] text-muted-foreground">{featuresLabel}</p>
                 ) : null}
                 <ul className="grid list-none sm:grid-cols-2 sm:gap-x-8">
                   {service.features.map((feature) => (
-                    <li key={feature.text} className="border-t border-border py-3.5 text-[15px]">
+                    <li key={feature.text} className="border-t border-border py-3.5 text-copy">
                       {feature.text}
                     </li>
                   ))}
@@ -936,7 +936,7 @@ function ServiceAction({
   return (
     <Link
       href={relatedProjectHrefForAnchor(anchor) || '/enquiry'}
-      className="self-start border-b border-current pb-1.5 text-[11px] uppercase tracking-[0.28em]"
+      className="self-start border-b border-current pb-1.5 text-menu uppercase tracking-[0.28em]"
     >
       {text}
     </Link>

@@ -51,7 +51,7 @@ export default async function ProjectDetailPage({ params, searchParams }: Args) 
             {copy.back}
           </Link>
           <p className="mt-6 text-xs uppercase tracking-[0.2em] text-muted-foreground">{typeLabel}</p>
-          <h1 className="mt-3 font-serif text-4xl md:text-6xl">{project.title}</h1>
+          <h1 className="mt-3 font-serif text-4xl font-light md:text-6xl">{project.title}</h1>
           {project.location && <p className="mt-3 text-foreground-soft">{project.location}</p>}
           {project.shortDescription && <p className="mt-6 max-w-2xl text-lg">{project.shortDescription}</p>}
           <div className="mt-6 flex flex-wrap gap-2">
@@ -97,7 +97,7 @@ export default async function ProjectDetailPage({ params, searchParams }: Args) 
       {related.length > 0 && (
         <section className="border-t border-border bg-background-warm py-16">
           <div className="container">
-            <h2 className="mb-8 font-serif text-3xl">{copy.related}</h2>
+            <h2 className="mb-8 font-serif text-3xl font-light">{copy.related}</h2>
             <div className="grid gap-6 md:grid-cols-3">
               {related.map((item) => (
                 <Link key={item.slug} href={`/projects/${item.slug}`} className="block overflow-hidden rounded bg-background">
@@ -106,7 +106,7 @@ export default async function ProjectDetailPage({ params, searchParams }: Args) 
                     <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
                       {labelForProjectType(item.type, editorial?.types)}
                     </p>
-                    <h3 className="mt-1 font-serif text-2xl">{item.title}</h3>
+                    <h3 className="mt-1 font-serif text-2xl font-light">{item.title}</h3>
                     {item.location && <p className="text-sm text-muted-foreground">{item.location}</p>}
                   </div>
                 </Link>

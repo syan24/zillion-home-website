@@ -45,7 +45,7 @@ export default function SWMSLayout({ children }: { children: React.ReactNode }) 
           <header className="border-b border-border bg-background">
             <div className="mx-auto flex w-full max-w-lg items-center justify-between px-4 py-4">
               <Logo />
-              <p className="text-right text-[10px] tracking-[0.16em] uppercase text-muted-foreground">
+              <p className="text-right text-label tracking-[0.16em] uppercase text-foreground">
                 Safe work
                 <br />
                 Safe sites
@@ -53,7 +53,7 @@ export default function SWMSLayout({ children }: { children: React.ReactNode }) 
             </div>
           </header>
           <main className="mx-auto w-full max-w-lg flex-1 px-4 py-6">{children}</main>
-          <footer className="px-4 py-6 text-center text-[11px] tracking-[0.16em] uppercase text-muted-foreground">
+          <footer className="px-4 py-6 text-center text-menu tracking-[0.16em] uppercase text-foreground">
             Safe work · Safe sites · Better builds
           </footer>
         </div>

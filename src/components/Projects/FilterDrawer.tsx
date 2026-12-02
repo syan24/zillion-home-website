@@ -57,7 +57,7 @@ export function FilterDrawer({
           >
             <input type="hidden" name="view" value={view} />
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="font-serif text-2xl">{copy.filters}</h2>
+              <h2 className="font-serif text-2xl font-light">{copy.filters}</h2>
               <button
                 type="button"
                 className="text-sm text-muted-foreground"

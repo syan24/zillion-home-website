@@ -169,7 +169,7 @@ export function SWMSWizard({ swms }: { swms: WorkerSWMS }) {
               >
                 {index + 1}
               </span>
-              <span className={`mt-1 block text-[11px] leading-tight ${active ? 'text-foreground' : 'text-muted-foreground'}`}>
+              <span className={`mt-1 block text-menu leading-tight ${active ? 'text-foreground' : 'text-muted-foreground'}`}>
                 {item.en}
                 <span className="mt-0.5 block">{item.zh}</span>
               </span>

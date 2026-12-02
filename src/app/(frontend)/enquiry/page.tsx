@@ -45,7 +45,7 @@ export default async function EnquiryPage() {
           <div className="absolute inset-0 bg-gradient-to-b from-[rgba(20,18,15,0.35)] via-[rgba(20,18,15,0.2)] to-[rgba(20,18,15,0.85)]" />
           <div className="relative flex flex-col justify-end gap-7 px-[clamp(24px,4vw,64px)] pb-14">
             {editorial?.overlayEyebrow ? (
-              <p className="flex items-center gap-4 text-[11px] uppercase tracking-[0.4em]">
+              <p className="flex items-center gap-4 text-menu uppercase tracking-[0.4em]">
                 <span className="h-px w-12 bg-accent" aria-hidden />
                 {editorial.overlayEyebrow}
               </p>
@@ -59,7 +59,7 @@ export default async function EnquiryPage() {
               <p className="max-w-md text-base leading-7 text-[#f5f2ec]/90">{editorial.overlayBody}</p>
             ) : null}
             {editorial?.overlayLine1 || editorial?.overlayLine2 ? (
-              <div className="flex flex-wrap gap-10 border-t border-[#f5f2ec]/30 pt-6 text-[11px] uppercase tracking-[0.26em]">
+              <div className="flex flex-wrap gap-10 border-t border-[#f5f2ec]/30 pt-6 text-menu uppercase tracking-[0.26em]">
                 {editorial.overlayLine1 ? <span>{editorial.overlayLine1}</span> : null}
                 {editorial.overlayLine2 ? <span>{editorial.overlayLine2}</span> : null}
               </div>
@@ -71,13 +71,13 @@ export default async function EnquiryPage() {
       <section className="flex w-full max-w-[820px] flex-col gap-12 px-[clamp(24px,5vw,88px)] pb-[clamp(64px,8vw,120px)] pt-[calc(var(--site-header-height,6rem)+2.5rem)] lg:pt-[calc(var(--site-header-height,6rem)+4rem)]">
         <div className="flex flex-col gap-5">
           {editorial?.formEyebrow ? (
-            <p className="text-[11px] uppercase tracking-[0.4em] text-accent-tan">— {editorial.formEyebrow}</p>
+            <p className="text-menu uppercase tracking-[0.4em] text-foreground">— {editorial.formEyebrow}</p>
           ) : null}
           {editorial?.formHeading ? (
             <h2 className="font-serif text-[clamp(36px,3.8vw,56px)] font-light leading-tight">{editorial.formHeading}</h2>
           ) : null}
           {editorial?.formIntro ? (
-            <p className="max-w-xl text-[15px] leading-8 text-[#5c564d]">{editorial.formIntro}</p>
+            <p className="max-w-xl text-copy leading-8 text-foreground">{editorial.formIntro}</p>
           ) : null}
         </div>
         <EnquiryForm copy={copy} form={form} directUpload={Boolean(process.env.BLOB_READ_WRITE_TOKEN)} />

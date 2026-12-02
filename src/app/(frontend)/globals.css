@@ -46,6 +46,19 @@
   --font-mono: var(--font-geist-mono);
   --font-sans: var(--font-jost, var(--font-dm-sans, var(--font-geist-sans))), "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
   --font-serif: var(--font-cormorant, Georgia), "Songti SC", "Noto Serif SC", "Source Han Serif SC", serif;
+  /* Content scale only. Display clamps (hero, section titles) are not on these steps. */
+  --text-xs: 0.8125rem; /* 13px, was 12px */
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.9375rem; /* 15px, was 14px */
+  --text-sm--line-height: 1.5rem;
+  --text-base: 1.0625rem; /* 17px, was 16px */
+  --text-base--line-height: 1.75rem;
+  --text-menu: 0.8125rem; /* 13px nav, eyebrows, small links; was 11px */
+  --text-menu--line-height: 1.35;
+  --text-label: 0.75rem; /* 12px form and footer labels; was 10px */
+  --text-label--line-height: 1.35;
+  --text-copy: 1.0625rem; /* 17px body paragraphs; was 15px */
+  --text-copy--line-height: 1.75rem;
 }
 
 @layer utilities {
@@ -95,32 +108,34 @@
   --background-section: #efe9de;
   --surface: #f5f2ec;
   
-  /* Foreground / Text */
-  --foreground: #1c1a17;
-  --foreground-soft: #4a453e;
-  --muted-foreground: #7a7268;
+  /* Foreground / Text. Near-black on the warm beige, so menu and body are not a muted tan. */
+  --foreground: #111111;
+  --foreground-soft: #161616;
+  --muted-foreground: #1c1c1c;
+  /* Empty-field hint. Dark enough to read, still lighter than typed text. */
+  --placeholder: #3f3b36;
   
-  /* Primary - Charcoal */
+  /* Primary - Charcoal button fill. Unchanged. */
   --primary: #1c1a17;
   --primary-hover: #2a2622;
   --primary-foreground: #f5f2ec;
   
   /* Secondary */
   --secondary: #ebe6dc;
-  --secondary-foreground: #1c1a17;
+  --secondary-foreground: #111111;
   
-  /* Accent - Canvas gold. Enquiry fill stays this warm gold with charcoal text. */
+  /* Accent - Canvas gold. Enquiry fill stays this warm gold with near-black text. */
   --accent: #c9a978;
   --accent-hover: #b89762;
-  --accent-foreground: #1c1a17;
+  --accent-foreground: #111111;
   --accent-tan: #9a7b52;
   --accent-gold: #e3cfa9;
   
   /* UI Elements */
   --card: #f5f2ec;
-  --card-foreground: #1c1a17;
+  --card-foreground: #111111;
   --popover: #f5f2ec;
-  --popover-foreground: #1c1a17;
+  --popover-foreground: #111111;
   --muted: #efe9de;
   
   /* Borders & Inputs */
@@ -156,11 +171,11 @@
   
   /* Sidebar */
   --sidebar: #f5f2ec;
-  --sidebar-foreground: #1c1a17;
+  --sidebar-foreground: #111111;
   --sidebar-primary: #1c1a17;
   --sidebar-primary-foreground: #f5f2ec;
   --sidebar-accent: #ebe6dc;
-  --sidebar-accent-foreground: #1c1a17;
+  --sidebar-accent-foreground: #111111;
   --sidebar-border: #d9d2c5;
   --sidebar-ring: #9a7b52;
 }
@@ -209,6 +224,7 @@
   --dark-foreground: #efe9de;
   --footer: #141210;
   --footer-foreground: #b5ac9e;
+  --placeholder: #b5ac9e;
   
   --chart-1: #c9a978;
   --chart-2: #e3cfa9;
@@ -259,6 +275,7 @@
   
   /* Foreground variants */
   --color-foreground-soft: var(--foreground-soft);
+  --color-placeholder: var(--placeholder);
   
   /* Dark section colors */
   --color-dark: var(--dark);

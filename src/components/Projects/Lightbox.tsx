@@ -56,9 +56,9 @@ export function Lightbox({
               />
             </button>
             {layout === 'masonry' ? (
-              <figcaption className="flex items-start justify-between gap-3 pt-3.5 text-[11px] uppercase tracking-[0.22em]">
+              <figcaption className="flex items-start justify-between gap-3 pt-3.5 text-menu uppercase tracking-[0.22em]">
                 <span>{item.projectTitle}</span>
-                <button type="button" className="text-accent-tan" onClick={() => setOpenId(item.id)}>
+                <button type="button" className="text-foreground" onClick={() => setOpenId(item.id)}>
                   {item.spaceNames[0] || item.title}
                 </button>
               </figcaption>
@@ -68,7 +68,7 @@ export function Lightbox({
                   <p className="font-medium">{item.title}</p>
                   <p className="text-sm text-muted-foreground">{item.projectTitle}</p>
                 </div>
-                <button type="button" className="text-sm text-accent-tan" onClick={() => setOpenId(item.id)}>
+                <button type="button" className="text-sm text-foreground" onClick={() => setOpenId(item.id)}>
                   {copy.viewProject}
                 </button>
               </figcaption>
@@ -85,7 +85,7 @@ export function Lightbox({
             <img src={image.src} alt={image.alt} className="max-h-[75vh] w-full object-contain" />
             <div className="mt-4 flex flex-col gap-3 text-white md:flex-row md:items-center md:justify-between">
               <div>
-                <p className="font-serif text-2xl">{image.title}</p>
+                <p className="font-serif text-2xl font-light">{image.title}</p>
                 {image.caption && <p className="text-sm text-white/75">{image.caption}</p>}
                 <a href={`/projects/${image.projectSlug}`} className="text-sm text-accent">
                   {image.projectTitle}
