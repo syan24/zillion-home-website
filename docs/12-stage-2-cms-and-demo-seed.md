@@ -45,7 +45,7 @@ Pages is the only collection with live preview. The eye icon (and the separate P
 | `services` | `/services` |
 | any other slug | `/that-slug` |
 
-The admin locale (English or 中文) is sent with the preview. That sets the same `locale` cookie the public site uses, so the preview matches the locale you are editing. It also switches the public site in that browser until you change the language again.
+The admin locale (English or 中文) is sent with the preview. Chinese preview opens `/zh…`. English preview stays on the unprefixed path. The same `locale` cookie is set, so the public site in that browser keeps the language until the header control changes it. Draft preview bypasses the shared HTML cache.
 
 `PREVIEW_SECRET` must be set. Preview requests without a matching secret are rejected. You must be logged into the admin.
 

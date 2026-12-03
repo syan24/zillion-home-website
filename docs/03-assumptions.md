@@ -9,7 +9,7 @@ This file records decisions we may need to make because the client brief is inte
 ### A1. English default, Chinese optional
 **[ASSUMPTION]** The public marketing site defaults to English. A header control switches the whole marketing experience to Simplified Chinese, and back.
 
-**[ASSUMPTION]** The choice is stored in a `locale` cookie (`en` or `zh`). Routes stay unprefixed (`/`, `/projects`, `/enquiry`) so existing links keep working. `zh` is Simplified Chinese; the document language is `zh-CN`.
+**[ASSUMPTION]** English stays on the existing unprefixed routes (`/`, `/projects`, `/enquiry`) so those links keep working. Simplified Chinese is a separate path under `/zh` (`/zh`, `/zh/projects`, `/zh/enquiry`). The document language is `zh-CN`. Each URL is one language, so a shared CDN entry cannot serve the other language. A `locale` cookie (`en` or `zh`) remembers the last choice. A Chinese cookie on an unprefixed URL redirects once to `/zh…`. That redirect is private and is not a shared cache entry. A `/zh` URL stays Chinese even if the cookie says English.
 
 **[ASSUMPTION]** Payload localisation is enabled for public copy: page title, hero and marketing-block text, SEO title and description, header and footer labels, project public text, and style/space names. Addresses, slugs, statuses, and SWMS evidence are not localised.
 
@@ -244,10 +244,10 @@ Public header and footer HTML is read through `unstable_cache` (`global_header`,
 **[ASSUMPTION]** Process-step icons and the category-bar icons are chosen by item order. Admins edit the labels. Adding a sixth item reuses the last icon.
 
 ### G5. Enquiry form stays in code
-**[ASSUMPTION]** The enquiry form stays in code rather than a CMS form, and it follows the locale cookie. Stage 4 saves each submission. `/contact` keeps redirecting to `/enquiry`. See `docs/14-stage-4-enquiry.md`.
+**[ASSUMPTION]** The enquiry form stays in code rather than a CMS form, and it follows the page URL (`/enquiry` or `/zh/enquiry`). Stage 4 saves each submission with that locale. `/contact` redirects to `/enquiry`, and `/zh/contact` redirects to `/zh/enquiry`. See `docs/14-stage-4-enquiry.md`.
 
 ### G6. Header chrome that is not navigation
-**[ASSUMPTION]** The header enquiry button always uses the beige enquiry style and links to `/enquiry`. Its label follows the active locale. The EN / 中文 control sets the `locale` cookie and reloads marketing copy. See A1.
+**[ASSUMPTION]** The header enquiry button always uses the beige enquiry style and links to `/enquiry` or `/zh/enquiry`. Its label follows the page language. The EN / 中文 control sets the `locale` cookie and navigates to the matching URL. It does not purge the shared HTML cache. See A1.
 
 ### G7. About hero photo
 **[ASSUMPTION]** The Unsplash id previously labelled “Construction team at work” (`photo-1581094794329`) is an office photograph. The seed and the no-CMS fallback use a construction-site photo (`photo-1541888946425`) for that placement.

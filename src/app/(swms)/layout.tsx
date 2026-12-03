@@ -6,7 +6,7 @@ import { cn } from '@/utilities/ui'
 import { DM_Sans, Cormorant_Garamond } from 'next/font/google'
 import React from 'react'
 
-import '../(frontend)/globals.css'
+import '../(en)/globals.css'
 
 const dmSans = DM_Sans({
   subsets: ['latin'],

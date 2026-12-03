@@ -3,8 +3,14 @@ import Link from 'next/link'
 
 import { PlaceholderImage } from '@/components/PlaceholderImage'
 import { Button } from '@/components/ui/button'
+import { getRequestLocale } from '@/i18n/getLocale'
+import { withLocale } from '@/i18n/paths'
 import { relatedProjectHrefForAnchor } from '@/lib/projects/types'
 import { cn } from '@/utilities/ui'
+
+function localHref(href: string) {
+  return withLocale(getRequestLocale(), href)
+}
 
 export type MarketingImage = {
   src?: string | null
@@ -166,7 +172,7 @@ export function MarketingLinks({
           variant={marketingButtonVariant(link, tone)}
           className={linkChrome}
         >
-          <Link href={link.href || '/enquiry'}>{link.label}</Link>
+          <Link href={localHref(link.href || '/enquiry')}>{link.label}</Link>
         </Button>
       ))}
     </div>
@@ -304,7 +310,7 @@ export function ServiceCards({
             {heading && <h2 className={cn(display, 'text-[clamp(40px,4.6vw,72px)] leading-none')}>{heading}</h2>}
           </div>
           <Link
-            href="/services"
+            href={localHref('/services')}
             className="border-b border-current pb-1.5 text-menu uppercase tracking-[0.28em]"
           >
             {eyebrow?.match(/[\u4e00-\u9fff]/) ? '全部服务' : 'All services'}
@@ -314,7 +320,7 @@ export function ServiceCards({
           {visible.map((card, index) => (
             <Link
               key={card.title || card.href || index}
-              href={card.href || '/services'}
+              href={localHref(card.href || '/services')}
               className="group flex flex-col gap-6 text-foreground"
             >
               <div className="aspect-[3/4] overflow-hidden bg-[#d9d2c5]">
@@ -482,13 +488,13 @@ export function CapabilityList({
             <Eyebrow>{eyebrow}</Eyebrow>
             {heading && <h2 className={cn(display, 'text-[clamp(40px,4.6vw,72px)] leading-none')}>{heading}</h2>}
           </div>
-          <Link href="/services" className="border-b border-current pb-1.5 text-menu uppercase tracking-[0.28em]">
+          <Link href={localHref('/services')} className="border-b border-current pb-1.5 text-menu uppercase tracking-[0.28em]">
             {heading?.match(/[\u4e00-\u9fff]/) ? '查看服务' : 'View services'}
           </Link>
         </div>
         <div className="border-b border-[#c9c0b0]">
           {list.map((item, index) => {
-            const href = list.length === capabilityHrefs.length ? capabilityHrefs[index] : undefined
+            const href = list.length === capabilityHrefs.length ? localHref(capabilityHrefs[index]) : undefined
             const row = (
               <>
                 <span className="font-serif text-[22px] font-light italic text-accent-tan">
@@ -881,7 +887,7 @@ export function ServiceDetails({
           {list.map((service, index) => (
             <a
               key={service.anchor || service.title || index}
-              href={service.anchor ? `#${service.anchor}` : '/services'}
+              href={service.anchor ? `#${service.anchor}` : localHref('/services')}
               className="flex items-baseline gap-3 border-t border-border py-5 pr-4 text-menu uppercase tracking-[0.26em]"
             >
               <span className="font-serif text-base lowercase italic tracking-normal text-foreground">
@@ -943,7 +949,7 @@ function ServiceAction({
   if (!text) return null
   return (
     <Link
-      href={relatedProjectHrefForAnchor(anchor) || '/enquiry'}
+      href={localHref(relatedProjectHrefForAnchor(anchor) || '/enquiry')}
       className="self-start border-b border-current pb-1.5 text-menu uppercase tracking-[0.28em]"
     >
       {text}

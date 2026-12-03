@@ -5,6 +5,7 @@ import React from 'react'
 import { CMSLink } from '@/components/Link'
 import { Logo } from '@/components/Logo/Logo'
 import { getLocale } from '@/i18n/getLocale'
+import { withLocale } from '@/i18n/paths'
 import { getMessages } from '@/i18n/messages'
 
 export async function Footer() {
@@ -29,7 +30,7 @@ export async function Footer() {
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-16 px-[clamp(20px,4vw,56px)] pb-9 pt-20">
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-5 sm:col-span-2">
-            <Link href="/" className="inline-block">
+            <Link href={withLocale(locale, '/')} className="inline-block">
               <Logo variant="light" />
             </Link>
             <p className="max-w-sm text-sm leading-8">{blurb}</p>
@@ -39,14 +40,14 @@ export async function Footer() {
           <div className="flex flex-col gap-3.5 text-sm">
             <h3 className={columnLabel}>{copy.footer.services}</h3>
             {serviceLinks.map(({ link }, i) => (
-              <CMSLink key={i} {...link} className={itemClass} />
+              <CMSLink key={i} {...link} locale={locale} className={itemClass} />
             ))}
           </div>
 
           <div className="flex flex-col gap-3.5 text-sm">
             <h3 className={columnLabel}>{copy.footer.company}</h3>
             {navItems.map(({ link }, i) => (
-              <CMSLink key={i} {...link} className={itemClass} />
+              <CMSLink key={i} {...link} locale={locale} className={itemClass} />
             ))}
             {location && <span>{location}</span>}
           </div>
@@ -58,7 +59,7 @@ export async function Footer() {
           </p>
           <div className="flex gap-7">
             {legal.map((item) => (
-              <Link key={item.name} href={item.href} className="transition-colors hover:text-[#efe9de]">
+              <Link key={item.name} href={withLocale(locale, item.href)} className="transition-colors hover:text-[#efe9de]">
                 {item.name}
               </Link>
             ))}

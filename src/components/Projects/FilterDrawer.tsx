@@ -3,7 +3,9 @@
 import Link from 'next/link'
 import React, { useState } from 'react'
 
+import type { SiteLocale } from '@/i18n/config'
 import type { Messages } from '@/i18n/messages'
+import { withLocale } from '@/i18n/paths'
 import type { ProjectFilters } from '@/lib/projects/filters'
 import type { PortfolioProjectOption, PortfolioTerm } from '@/lib/projects/loadPortfolio'
 
@@ -19,6 +21,7 @@ export function FilterDrawer({
   projects,
   types,
   view = 'project',
+  locale = 'en',
 }: {
   copy: Copy
   filters: ProjectFilters
@@ -27,8 +30,11 @@ export function FilterDrawer({
   projects: PortfolioProjectOption[]
   types: ProjectTypeFilterOption[]
   view?: 'project' | 'room'
+  locale?: SiteLocale
 }) {
   const [open, setOpen] = useState(false)
+  const action = withLocale(locale, '/projects')
+  const clearHref = withLocale(locale, view === 'room' ? '/projects?view=room' : '/projects')
 
   return (
     <>
@@ -48,7 +54,7 @@ export function FilterDrawer({
             onClick={() => setOpen(false)}
           />
           <form
-            action="/projects"
+            action={action}
             method="get"
             role="dialog"
             aria-modal="true"
@@ -82,7 +88,7 @@ export function FilterDrawer({
                 {copy.apply}
               </button>
               <Link
-                href={view === 'room' ? '/projects?view=room' : '/projects'}
+                href={clearHref}
                 className="flex-1 rounded border border-border px-4 py-3 text-center text-sm"
               >
                 {copy.clear}
@@ -103,6 +109,7 @@ export function DesktopProjectFilter({
   projects,
   types,
   view = 'project',
+  locale = 'en',
 }: {
   copy: Copy
   filters: ProjectFilters
@@ -111,10 +118,13 @@ export function DesktopProjectFilter({
   projects: PortfolioProjectOption[]
   types: ProjectTypeFilterOption[]
   view?: 'project' | 'room'
+  locale?: SiteLocale
 }) {
+  const action = withLocale(locale, '/projects')
+  const clearHref = withLocale(locale, view === 'room' ? '/projects?view=room' : '/projects')
   return (
     <form
-      action="/projects"
+      action={action}
       method="get"
       className="hidden md:grid md:grid-cols-5 md:items-end md:gap-3"
     >
@@ -135,7 +145,7 @@ export function DesktopProjectFilter({
           {copy.apply}
         </button>
         <Link
-          href={view === 'room' ? '/projects?view=room' : '/projects'}
+          href={clearHref}
           className="rounded border border-border px-4 py-2 text-sm"
         >
           {copy.clear}

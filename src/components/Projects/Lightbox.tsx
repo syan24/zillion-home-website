@@ -1,8 +1,10 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 
 import type { Messages } from '@/i18n/messages'
+import { splitLocalePath, withLocale } from '@/i18n/paths'
 import type { GalleryImage } from '@/lib/projects/loadPortfolio'
 
 import { CopyLinkButton } from './CopyLinkButton'
@@ -20,9 +22,20 @@ export function Lightbox({
   copy: Copy
   layout?: 'grid' | 'masonry'
 }) {
+  const locale = splitLocalePath(usePathname() || '/').locale
   const [openId, setOpenId] = useState<number | null>(initialId ?? null)
   const index = images.findIndex((image) => image.id === openId)
   const image = index >= 0 ? images[index] : null
+
+  useEffect(() => {
+    if (initialId != null) return
+    const raw = new URLSearchParams(window.location.search).get('image')
+    if (!raw || !/^\d+$/.test(raw)) return
+    // The project page stays statically cached, so this deep link is applied
+    // after hydration instead of through searchParams.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOpenId(Number(raw))
+  }, [initialId])
 
   useEffect(() => {
     if (!image) return
@@ -98,7 +111,7 @@ export function Lightbox({
               <div>
                 <p className="font-serif text-2xl font-light">{image.title}</p>
                 {image.caption && <p className="text-sm text-white/75">{image.caption}</p>}
-                <a href={`/projects/${image.projectSlug}`} className="text-sm text-accent">
+                <a href={withLocale(locale, `/projects/${image.projectSlug}`)} className="text-sm text-accent">
                   {image.projectTitle}
                 </a>
               </div>
@@ -118,7 +131,7 @@ export function Lightbox({
                   {copy.next}
                 </button>
                 <CopyLinkButton
-                  path={`/projects/${image.projectSlug}?image=${image.id}`}
+                  path={withLocale(locale, `/projects/${image.projectSlug}?image=${image.id}`)}
                   label={copy.shareImage}
                   copiedLabel={copy.copied}
                   className="border-white/30 text-white hover:border-white"

@@ -1,6 +1,8 @@
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'payload'
 
-import { revalidatePath, revalidateTag } from 'next/cache'
+import { revalidateTag } from 'next/cache'
+
+import { revalidatePublicPath } from '@/lib/cache/revalidatePublic'
 
 import type { Page } from '../../../payload-types'
 
@@ -15,7 +17,7 @@ export const revalidatePage: CollectionAfterChangeHook<Page> = ({
 
       payload.logger.info(`Revalidating page at path: ${path}`)
 
-      revalidatePath(path)
+      revalidatePublicPath(path)
       revalidateTag('pages-sitemap', 'max')
     }
 
@@ -25,7 +27,7 @@ export const revalidatePage: CollectionAfterChangeHook<Page> = ({
 
       payload.logger.info(`Revalidating old page at path: ${oldPath}`)
 
-      revalidatePath(oldPath)
+      revalidatePublicPath(oldPath)
       revalidateTag('pages-sitemap', 'max')
     }
   }
@@ -35,7 +37,7 @@ export const revalidatePage: CollectionAfterChangeHook<Page> = ({
 export const revalidateDelete: CollectionAfterDeleteHook<Page> = ({ doc, req: { context } }) => {
   if (!context.disableRevalidate) {
     const path = doc?.slug === 'home' ? '/' : `/${doc?.slug}`
-    revalidatePath(path)
+    revalidatePublicPath(path)
     revalidateTag('pages-sitemap', 'max')
   }
 

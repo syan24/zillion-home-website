@@ -8,7 +8,7 @@ The Home hero uses whichever Media item is selected on the page. The seeded defa
 
 ## Locale
 
-Default is English. The header EN | 中文 control sets a `locale` cookie and reloads Header, Footer, Home, About, Services, Projects, Enquiry, and the enquiry button. It does not prefix URLs.
+Default is English, on the existing unprefixed URLs. Chinese is `/zh` plus the same path. The header EN | 中文 control sets a `locale` cookie and navigates to that URL. Header, Footer, Home, About, Services, Projects, Enquiry, and the enquiry button follow the URL. A Chinese cookie on an English URL redirects once to `/zh…` with `Cache-Control: private, no-store`. Public marketing HTML can be cached for an hour (`s-maxage=3600`). Saving a page, project, project image, or the header, footer, projects, or enquiry globals revalidates both locales. Until that revalidation, a warm CDN entry can still be the previous HTML. Draft preview and Admin stay uncached. `/admin` and `/swms` are not part of this cache.
 
 Payload locales are `en` and `zh` (Simplified Chinese, `lang="zh-CN"`). Localised fields: page title, hero copy, marketing-block text, SEO title and description, header and footer labels, project public text, style and space names, project-image title and caption.
 

@@ -11,9 +11,9 @@ import { CMSLink } from '@/components/Link'
 import { Button } from '@/components/ui/button'
 import { asNavItems, navHref, type NavItemRecord } from '@/content/navMenu'
 import { cn } from '@/utilities/ui'
-import type { SiteLocale } from '@/i18n/config'
+import { localeCookie, type SiteLocale } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
-import { setLocale } from '@/i18n/setLocale'
+import { splitLocalePath, withLocale } from '@/i18n/paths'
 
 interface HeaderNavProps {
   data: HeaderType
@@ -34,11 +34,19 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({ data, locale, mobile = fal
   const secondaryItems = asNavItems(data?.secondaryNavItems)
   const enquiryLabel = data?.enquiryLabel?.trim() || ''
   const enquiryUrl = data?.enquiryUrl?.trim() || ''
+  const barePath = splitLocalePath(pathname || '/').pathname
 
   const active = (href: string) => {
-    const path = href.split('#')[0] || '/'
-    if (path === '/') return pathname === '/'
-    return pathname === path || pathname.startsWith(`${path}/`)
+    const path = splitLocalePath((href.split('#')[0] || '/')).pathname
+    if (path === '/') return barePath === '/'
+    return barePath === path || barePath.startsWith(`${path}/`)
+  }
+
+  const chooseLocale = (next: SiteLocale) => {
+    const secure = window.location.protocol === 'https:' ? '; Secure' : ''
+    document.cookie = `${localeCookie}=${next}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`
+    const { pathname: current, search, hash } = window.location
+    window.location.assign(withLocale(next, `${current}${search}${hash}`))
   }
 
   return (
@@ -50,7 +58,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({ data, locale, mobile = fal
     >
       <div className={cn(mobile ? 'flex flex-col gap-3' : 'flex flex-wrap items-center gap-x-7 gap-y-2')}>
         {navItems.map((item, index) => (
-          <NavEntry key={item.id || navHref(item) || index} item={item} mobile={mobile} active={active} />
+          <NavEntry key={item.id || navHref(item) || index} item={item} mobile={mobile} active={active} locale={locale} />
         ))}
         {secondaryItems.map((item, index) => (
           <NavEntry
@@ -58,33 +66,32 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({ data, locale, mobile = fal
             item={item}
             mobile={mobile}
             active={active}
+            locale={locale}
           />
         ))}
       </div>
 
       <div className={cn(mobile ? 'flex flex-col gap-3 border-t border-border pt-3' : 'flex items-center gap-5')}>
         <div className={cn(menuType, 'flex items-center gap-2.5')}>
-          <form action={setLocale.bind(null, 'en')}>
-            <button
-              type="submit"
-              className={cn(menuType, 'transition-opacity', locale === 'en' ? 'opacity-100' : 'opacity-80 hover:opacity-100')}
-              aria-label={copy.switchToEnglish}
-              aria-pressed={locale === 'en'}
-            >
-              EN
-            </button>
-          </form>
+          <button
+            type="button"
+            className={cn(menuType, 'transition-opacity', locale === 'en' ? 'opacity-100' : 'opacity-80 hover:opacity-100')}
+            aria-label={copy.switchToEnglish}
+            aria-pressed={locale === 'en'}
+            onClick={() => chooseLocale('en')}
+          >
+            EN
+          </button>
           <span aria-hidden>/</span>
-          <form action={setLocale.bind(null, 'zh')}>
-            <button
-              type="submit"
-              className={cn(menuType, 'transition-opacity', locale === 'zh' ? 'opacity-100' : 'opacity-80 hover:opacity-100')}
-              aria-label={copy.switchToChinese}
-              aria-pressed={locale === 'zh'}
-            >
-              中文
-            </button>
-          </form>
+          <button
+            type="button"
+            className={cn(menuType, 'transition-opacity', locale === 'zh' ? 'opacity-100' : 'opacity-80 hover:opacity-100')}
+            aria-label={copy.switchToChinese}
+            aria-pressed={locale === 'zh'}
+            onClick={() => chooseLocale('zh')}
+          >
+            中文
+          </button>
         </div>
 
         {enquiryLabel && enquiryUrl ? (
@@ -98,7 +105,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({ data, locale, mobile = fal
               onDark && 'border-current text-current hover:bg-white/10',
             )}
           >
-            <Link href={enquiryUrl}>{enquiryLabel}</Link>
+            <Link href={withLocale(locale, enquiryUrl)}>{enquiryLabel}</Link>
           </Button>
         ) : null}
       </div>
@@ -120,10 +127,12 @@ function NavEntry({
   item,
   mobile,
   active,
+  locale,
 }: {
   item: NavItemRecord
   mobile: boolean
   active: (href: string) => boolean
+  locale: SiteLocale
 }) {
   const children = item.children || []
   const href = navHref(item)
@@ -132,6 +141,7 @@ function NavEntry({
       <CMSLink
         {...linkProps(item)}
         appearance="inline"
+        locale={locale}
         className={cn(linkClass, href && active(href) && 'border-b border-current pb-1')}
       />
     )
@@ -140,10 +150,10 @@ function NavEntry({
   if (mobile) {
     return (
       <div className="flex flex-col gap-3">
-        <CMSLink {...linkProps(item)} appearance="inline" className={linkClass} />
+        <CMSLink {...linkProps(item)} locale={locale} appearance="inline" className={linkClass} />
         <div className="flex flex-col gap-3 border-l border-border pl-4">
           {children.map((child, index) => (
-            <CMSLink key={child.id || navHref(child) || index} {...linkProps(child)} appearance="inline" className={linkClass} />
+            <CMSLink key={child.id || navHref(child) || index} {...linkProps(child)} locale={locale} appearance="inline" className={linkClass} />
           ))}
         </div>
       </div>
@@ -155,6 +165,7 @@ function NavEntry({
       <CMSLink
         {...linkProps(item)}
         appearance="inline"
+        locale={locale}
         className={cn(linkClass, 'inline-flex items-center gap-1.5', href && active(href) && 'border-b border-current pb-1')}
       >
         <ChevronDown className="h-3.5 w-3.5" aria-hidden />
@@ -162,7 +173,7 @@ function NavEntry({
       <div className="invisible absolute left-0 top-full z-50 pt-3 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
         <div className="flex min-w-56 flex-col gap-3 border border-[#d9d2c5] bg-background px-5 py-4 text-foreground">
           {children.map((child, index) => (
-            <CMSLink key={child.id || navHref(child) || index} {...linkProps(child)} appearance="inline" className={linkClass} />
+            <CMSLink key={child.id || navHref(child) || index} {...linkProps(child)} locale={locale} appearance="inline" className={linkClass} />
           ))}
         </div>
       </div>

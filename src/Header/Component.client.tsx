@@ -12,6 +12,7 @@ import { cn } from '@/utilities/ui'
 
 import type { SiteLocale } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
+import { splitLocalePath, withLocale } from '@/i18n/paths'
 
 interface HeaderClientProps {
   data: Header
@@ -19,7 +20,8 @@ interface HeaderClientProps {
 }
 
 function photoHeader(pathname: string) {
-  return pathname === '/' || pathname === '/about' || pathname === '/services' || pathname === '/projects'
+  const bare = splitLocalePath(pathname).pathname
+  return bare === '/' || bare === '/about' || bare === '/services' || bare === '/projects'
 }
 
 export const HeaderClient: React.FC<HeaderClientProps> = ({ data, locale }) => {
@@ -70,7 +72,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data, locale }) => {
         ref={barRef}
         className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-8 px-[clamp(20px,4vw,56px)] py-[22px]"
       >
-        <Link href="/" className="flex items-center text-current">
+        <Link href={withLocale(locale, '/')} className="flex items-center text-current">
           <Logo />
         </Link>
 

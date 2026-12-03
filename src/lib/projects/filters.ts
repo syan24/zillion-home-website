@@ -1,3 +1,5 @@
+import type { SiteLocale } from '@/i18n/config'
+import { withLocale } from '@/i18n/paths'
 import { isProjectType, type ProjectType } from '@/lib/projects/types'
 
 export type ProjectTypeFilter = ProjectType
@@ -58,12 +60,12 @@ export function imageMatchesTerm(
   return Boolean(projectIds?.includes(termId))
 }
 
-export function projectFilterHref(filters: ProjectFilters, hash?: string) {
+export function projectFilterHref(filters: ProjectFilters, hash?: string, locale: SiteLocale = 'en') {
   const query = new URLSearchParams()
   if (filters.type) query.set('type', filters.type)
   if (filters.style) query.set('style', filters.style)
   if (filters.space) query.set('space', filters.space)
   if (filters.project) query.set('project', filters.project)
   const search = query.toString()
-  return `/projects${search ? `?${search}` : ''}${hash ? `#${hash}` : ''}`
+  return withLocale(locale, `/projects${search ? `?${search}` : ''}${hash ? `#${hash}` : ''}`)
 }

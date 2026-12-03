@@ -5,7 +5,8 @@ import React from 'react'
 
 import { PageIntro, ProseSection } from '@/components/Marketing/sections'
 import { PageFromCms } from '@/components/Pages/PageFromCms'
-import { getLocale } from '@/i18n/getLocale'
+import { getLocale, getRequestLocale } from '@/i18n/getLocale'
+import { withLocale } from '@/i18n/paths'
 import { getMessages } from '@/i18n/messages'
 import { generateMeta } from '@/utilities/generateMeta'
 import { pageHasContent } from '@/utilities/pageContent'
@@ -18,7 +19,7 @@ export async function LegalPage({ slug }: { slug: LegalSlug }) {
   const page = await queryPageBySlug({ slug })
 
   if (page && pageHasContent(page)) {
-    return <PageFromCms draft={draft} page={page} url={`/${slug}`} />
+    return <PageFromCms draft={draft} page={page} url={withLocale(getRequestLocale(), `/${slug}`)} />
   }
 
   const copy = getMessages(await getLocale()).legal[slug]
