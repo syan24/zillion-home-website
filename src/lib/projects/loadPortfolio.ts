@@ -1,9 +1,11 @@
 import configPromise from '@payload-config'
+import { unstable_cache } from 'next/cache'
 import { getPayload, type TypedLocale, type Where } from 'payload'
 
 import type { Media, Project, ProjectImage, Space, Style } from '@/payload-types'
 import type { SiteLocale } from '@/i18n/config'
 import { resolvePublicImage, type PublicImage, type PublicImageUse } from '@/lib/media/publicImage'
+import { preparePublicMedia } from '@/lib/media/sizePresence'
 
 import { hasProjectFilters, imageMatchesTerm, type ProjectFilters } from './filters'
 import { selectProjectCards, type ProjectCardSource } from './projectCards'
@@ -17,16 +19,21 @@ function asDoc<T>(value: Relation<T>): T | null {
   return value
 }
 
-function mediaSrc(media: Relation<Media>, use: PublicImageUse) {
-  const file = asDoc(media)
+function imageFrom(file: Media | null, use: PublicImageUse, filename?: string | null) {
   if (!file) return null
   const image = resolvePublicImage(file, use)
   if (!image?.src) return null
   return {
     ...image,
     alt: file.alt || '',
-    filename: file.filename || 'project-image.jpg',
+    filename: filename || file.filename || 'project-image.jpg',
   }
+}
+
+async function preparedMedia(media: Relation<Media>) {
+  const file = asDoc(media)
+  if (!file) return null
+  return preparePublicMedia(file)
 }
 
 export type GalleryImage = {
@@ -82,11 +89,13 @@ function variantFields(image: PublicImage | null) {
   }
 }
 
-function toGalleryImage(doc: ProjectImage): GalleryImage | null {
+async function toGalleryImage(doc: ProjectImage): Promise<GalleryImage | null> {
   const project = asDoc(doc.project)
-  const gallery = mediaSrc(doc.image, 'gallery')
-  const full = mediaSrc(doc.image, 'lightbox')
-  const card = mediaSrc(doc.image, 'card')
+  const file = await preparedMedia(doc.image)
+  const storedName = asDoc(doc.image)?.filename
+  const gallery = imageFrom(file, 'gallery', storedName)
+  const full = imageFrom(file, 'lightbox', storedName)
+  const card = imageFrom(file, 'card', storedName)
   const display = gallery || card || full
   if (!project?.slug || !display?.src) return null
   if (project._status && project._status !== 'published') return null
@@ -154,20 +163,61 @@ async function publishedImages(locale: SiteLocale, projectIds: number[]) {
   const result = await payload.find({
     collection: 'project-images',
     where,
-    depth: 2,
+    depth: 1,
     limit: 200,
     pagination: false,
     overrideAccess: false,
     locale: locale as TypedLocale,
     fallbackLocale: 'en',
   })
-  const images = result.docs
-    .map((doc) => toGalleryImage(doc))
-    .filter((image): image is GalleryImage => Boolean(image))
+  const images = (await Promise.all(result.docs.map((doc) => toGalleryImage(doc)))).filter(
+    (image): image is GalleryImage => Boolean(image),
+  )
   return { images: sortImages(images, result.docs), docs: result.docs }
 }
 
-export async function loadPortfolio(locale: SiteLocale, filters: ProjectFilters) {
+type SourceImage = GalleryImage & {
+  styleIds: number[]
+  spaceIds: number[]
+  projectId: number
+}
+
+type SourceProject = {
+  id: number
+  slug: string
+  title: string
+  type: ProjectType
+  location: string | null
+  styleIds: number[]
+  spaceIds: number[]
+  featured: { src: string; srcSet?: string; sizes?: string; alt: string } | null
+}
+
+type PortfolioSource = {
+  styles: PortfolioTerm[]
+  spaces: PortfolioTerm[]
+  projects: SourceProject[]
+  images: SourceImage[]
+}
+
+async function featuredCard(media: Relation<Media>) {
+  const file = asDoc(media)
+  if (!file) return null
+  return imageFrom(await preparePublicMedia(file), 'card', file.filename)
+}
+
+/**
+ * One read of the published portfolio. Filter pages reuse it instead of
+ * querying Payload again for every query string. The tag is cleared with the
+ * project HTML.
+ */
+const readCachedPortfolio = unstable_cache(
+  async (locale: SiteLocale) => queryPortfolio(locale),
+  ['portfolio-source', process.env.VERCEL_DEPLOYMENT_ID?.trim() || 'local'],
+  { revalidate: 3600, tags: ['portfolio'] },
+)
+
+async function queryPortfolio(locale: SiteLocale): Promise<PortfolioSource> {
   const payload = await getPayload({ config: configPromise })
   const localeOptions = {
     locale: locale as TypedLocale,
@@ -219,51 +269,80 @@ export async function loadPortfolio(locale: SiteLocale, filters: ProjectFilters)
     .filter((doc) => doc.slug)
 
   const publishedProjects = projectResult.docs.filter((doc) => doc.slug)
+  const allImages = await publishedImages(
+    locale,
+    publishedProjects.map((project) => project.id),
+  )
+
+  const images: SourceImage[] = allImages.images.flatMap((image) => {
+    const doc = allImages.docs.find((item) => item.id === image.id)
+    const project = asDoc(doc?.project)
+    if (!project?.id) return []
+    return [
+      {
+        ...image,
+        styleIds: relationIds(doc?.styles),
+        spaceIds: relationIds(doc?.spaces),
+        projectId: project.id,
+      },
+    ]
+  })
+
+  const projects: SourceProject[] = await Promise.all(
+    publishedProjects.map(async (project) => {
+      const featured = await featuredCard(project.featuredImage)
+      return {
+        id: project.id,
+        slug: project.slug as string,
+        title: project.title,
+        type: project.type,
+        location: publicProjectLocation(project),
+        styleIds: relationIds(project.styles),
+        spaceIds: relationIds(project.spaces),
+        featured: featured
+          ? {
+              src: featured.src,
+              srcSet: featured.srcSet,
+              sizes: featured.sizes,
+              alt: featured.alt,
+            }
+          : null,
+      }
+    }),
+  )
+
+  return { styles, spaces, projects, images }
+}
+
+function shapePortfolio(source: PortfolioSource, filters: ProjectFilters) {
+  const { styles, spaces, projects, images } = source
   const styleId = filters.style ? styles.find((item) => item.slug === filters.style)?.id : undefined
   const spaceId = filters.space ? spaces.find((item) => item.slug === filters.space)?.id : undefined
   const knownStyle = !filters.style || Boolean(styleId)
   const knownSpace = !filters.space || Boolean(spaceId)
-
-  const candidateIds = publishedProjects
-    .filter((project) => {
-      if (!knownStyle || !knownSpace) return false
-      if (filters.type && project.type !== filters.type) return false
-      if (filters.project && project.slug !== filters.project) return false
-      return true
-    })
-    .map((project) => project.id)
-
-  const loaded = await publishedImages(locale, candidateIds)
-  const everyProjectId = publishedProjects.map((project) => project.id)
-  const allImages = hasProjectFilters(filters)
-    ? await publishedImages(locale, everyProjectId)
-    : loaded
-  const covers = allImages.images
-
-  const styleIdsByProject = new Map(
-    publishedProjects.map((project) => [project.id, relationIds(project.styles)]),
-  )
-  const spaceIdsByProject = new Map(
-    publishedProjects.map((project) => [project.id, relationIds(project.spaces)]),
-  )
-  const projectIdBySlug = new Map(
-    publishedProjects.map((project) => [project.slug as string, project.id]),
+  const styleIdsByProject = new Map(projects.map((project) => [project.id, project.styleIds]))
+  const spaceIdsByProject = new Map(projects.map((project) => [project.id, project.spaceIds]))
+  const projectIdBySlug = new Map(projects.map((project) => [project.slug, project.id]))
+  const candidateIds = new Set(
+    projects
+      .filter((project) => {
+        if (!knownStyle || !knownSpace) return false
+        if (filters.type && project.type !== filters.type) return false
+        if (filters.project && project.slug !== filters.project) return false
+        return true
+      })
+      .map((project) => project.id),
   )
 
-  const images = loaded.images.filter((image) => {
+  const covers = images
+  const filteredImages = images.filter((image) => {
+    if (!candidateIds.has(image.projectId)) return false
     const projectId = projectIdBySlug.get(image.projectSlug)
     if (!projectId) return false
-    const onImage = loaded.docs.find((doc) => doc.id === image.id)
-    if (
-      styleId &&
-      !imageMatchesTerm(relationIds(onImage?.styles), styleIdsByProject.get(projectId), styleId)
-    ) {
+    if (styleId && !imageMatchesTerm(image.styleIds, styleIdsByProject.get(projectId), styleId)) {
       return false
     }
-    if (
-      spaceId &&
-      !imageMatchesTerm(relationIds(onImage?.spaces), spaceIdsByProject.get(projectId), spaceId)
-    ) {
+    if (spaceId && !imageMatchesTerm(image.spaceIds, spaceIdsByProject.get(projectId), spaceId)) {
       return false
     }
     return true
@@ -271,41 +350,41 @@ export async function loadPortfolio(locale: SiteLocale, filters: ProjectFilters)
 
   const imageStylesBySlug = new Map<string, number[][]>()
   for (const image of covers) {
-    const doc = allImages.docs.find((item) => item.id === image.id)
     const groups = imageStylesBySlug.get(image.projectSlug) || []
-    groups.push(relationIds(doc?.styles))
+    groups.push(image.styleIds)
     imageStylesBySlug.set(image.projectSlug, groups)
   }
 
-  const cardSources: ProjectCardSource[] = publishedProjects
-    .filter((project) => project.slug)
-    .map((project) => {
-      const featured = mediaSrc(project.featuredImage, 'card')
-      const fallback = covers.find((image) => image.projectSlug === project.slug)
-      return {
-        slug: project.slug as string,
-        title: project.title,
-        type: project.type,
-        location: publicProjectLocation(project),
-        styleIds: styleIdsByProject.get(project.id) || [],
-        imageStyles: imageStylesBySlug.get(project.slug as string) || [],
-        coverSrc: featured?.src || fallback?.cardSrc || null,
-        coverSrcSet: featured?.srcSet || fallback?.cardSrcSet || null,
-        coverSizes: featured?.sizes || fallback?.cardSizes || null,
-        coverAlt: featured?.alt || fallback?.alt || project.title,
-      }
-    })
-
-  const cards = selectProjectCards(cardSources, filters, filters.style ? styleId : undefined)
+  const cardSources: ProjectCardSource[] = projects.map((project) => {
+    const fallback = covers.find((image) => image.projectSlug === project.slug)
+    const featured = project.featured
+    return {
+      slug: project.slug,
+      title: project.title,
+      type: project.type,
+      location: project.location,
+      styleIds: project.styleIds,
+      imageStyles: imageStylesBySlug.get(project.slug) || [],
+      coverSrc: featured?.src || fallback?.cardSrc || null,
+      coverSrcSet: featured?.srcSet || fallback?.cardSrcSet || null,
+      coverSizes: featured?.sizes || fallback?.cardSizes || null,
+      coverAlt: featured?.alt || fallback?.alt || project.title,
+    }
+  })
 
   return {
     styles,
     spaces,
-    images: hasProjectFilters(filters) ? images : covers,
+    images: hasProjectFilters(filters) ? filteredImages : covers,
     covers,
     projects: projectOptions(covers),
-    cards,
+    cards: selectProjectCards(cardSources, filters, filters.style ? styleId : undefined),
   }
+}
+
+export async function loadPortfolio(locale: SiteLocale, filters: ProjectFilters) {
+  const source = await readCachedPortfolio(locale)
+  return shapePortfolio(source, filters)
 }
 
 function projectOptions(images: GalleryImage[]): PortfolioProjectOption[] {
@@ -375,22 +454,24 @@ export async function loadProjectDetail(slug: string, locale: SiteLocale) {
     ...localeOptions,
   })
 
-  const related = (relatedResult.docs as Project[])
-    .filter((item) => item.slug)
-    .slice(0, 3)
-    .map((item) => {
-      const cover = mediaSrc(item.featuredImage, 'card')
-      return {
-        slug: item.slug as string,
-        title: item.title,
-        type: item.type,
-        location: publicProjectLocation(item),
-        src: cover?.src || null,
-        srcSet: cover?.srcSet || null,
-        sizes: cover?.sizes || null,
-        alt: cover?.alt || item.title,
-      }
-    })
+  const related = await Promise.all(
+    (relatedResult.docs as Project[])
+      .filter((item) => item.slug)
+      .slice(0, 3)
+      .map(async (item) => {
+        const cover = await featuredCard(item.featuredImage)
+        return {
+          slug: item.slug as string,
+          title: item.title,
+          type: item.type,
+          location: publicProjectLocation(item),
+          src: cover?.src || null,
+          srcSet: cover?.srcSet || null,
+          sizes: cover?.sizes || null,
+          alt: cover?.alt || item.title,
+        }
+      }),
+  )
 
   const detail: ProjectDetail = {
     id: project.id,

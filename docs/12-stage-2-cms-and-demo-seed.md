@@ -110,13 +110,15 @@ Payload generates `thumbnail`, `square`, `small`, `medium`, `large`, `xlarge`, a
 
 With `BLOB_READ_WRITE_TOKEN`, the `media` collection sets `disablePayloadAccessControl`. Reads then return the public Blob CDN URL (`https://<store>.public.blob.vercel-storage.com/...`) for the original and for each size. The browser does not load those images through `/api/media/file`. A 404 from that Media route is expected while the Blob token is set. The seed still leaves the file alone when the Blob API `head` call succeeds. Enquiry files and SWMS files are unchanged: enquiry files are not in the public library, and SWMS PDFs are still opened through `/swms/[token]/files/[accessToken]`.
 
-Rows already in production have these sizes. The seed does not re-upload a healthy file, so it does not rebuild sizes for an editor’s photograph. If a raster image large enough to need a size has none, run:
+`disablePayloadAccessControl` builds each public size URL from the filename stored on the Media row. That URL is emitted even when the Blob object was never uploaded. Public pages drop a size URL that the visitor would receive as 404 and use another stored size, or the original when that original is not a camera file (over 1.5MB or a long edge over 2400px). A camera original is not put on the public page until a real size file exists.
+
+The seed does not replace a healthy original with the seed asset. When the original is healthy but a listed size file is missing, the seed generates sizes from the bytes already stored on that Media id. Run the same backfill for every Media row, including editor uploads that are not seed files:
 
 ```bash
 pnpm media:sizes
 ```
 
-That command writes the missing sizes onto the same Media id. It does not change alt text, captions, or which image a page uses. It is safe to run again. It is not part of `seed:demo` or the Vercel build. Do not point it at the production Neon database from a laptop. Run it in an environment that already has that database and, for Blob files, `BLOB_READ_WRITE_TOKEN`. The command refuses a Neon URL when `VERCEL` is not `1`.
+Rows that already have size filenames are included when those files are missing. The command writes the missing sizes onto the same Media id and uploads them to Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set. It does not change alt text, captions, or which image a page uses. It is safe to run again. It is not part of the Vercel build. Do not point it at the production Neon database from a laptop. Run it in an environment that already has that database and, for Blob files, `BLOB_READ_WRITE_TOKEN`. The command refuses a Neon URL when `VERCEL` is not `1`. After it finishes, save any project in Admin, or wait for the one-hour ISR window, so public HTML picks up the new size URLs. Until that revalidation, pages keep showing a file that already exists.
 
 ### Local
 

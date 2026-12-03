@@ -7,10 +7,11 @@ import { localeRedirectPath, projectsFilterRewrite } from '@/i18n/paths'
  * Locale is part of the URL so the CDN cache key cannot mix English and Chinese.
  * A Chinese cookie on an unprefixed URL redirects once. That redirect is private
  * and is not a shared cache entry. Filtered project URLs are rewritten to a
- * dynamic route so the unfiltered listing can stay cached.
+ * path segment so each filter combination is its own cached page. The browser
+ * address stays on `/projects?...`.
  */
 export function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl
+  const { pathname } = request.nextUrl
 
   if (request.method === 'GET' || request.method === 'HEAD') {
     const target = localeRedirectPath(pathname, request.cookies.get(localeCookie)?.value)
@@ -27,7 +28,8 @@ export function proxy(request: NextRequest) {
   if (rewritePath) {
     const url = request.nextUrl.clone()
     url.pathname = rewritePath
-    url.search = search
+    // The filter is in the path, so the cache key does not depend on query order.
+    url.search = ''
     return NextResponse.rewrite(url)
   }
 

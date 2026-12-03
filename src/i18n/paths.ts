@@ -57,17 +57,69 @@ export function localeRedirectPath(pathname: string, cookieValue: string | undef
 
 const projectFilterKeys = ['type', 'style', 'space', 'project'] as const
 
+const filterSegment = /^[a-z0-9-]{1,80}$/
+
+function filterPart(params: URLSearchParams, key: string): string {
+  const value = (params.get(key) || '').trim().toLowerCase()
+  return filterSegment.test(value) ? value : '_'
+}
+
 /**
- * Filtered project listings, and the room view, stay on their own dynamic route
- * so `/projects` itself can be cached. The browser URL keeps the query string.
- * `view=project` with no other filter is the default listing.
+ * Cache key for one filtered listing. The browser URL stays on `/projects?...`.
+ * The five parts are view, type, style, space, and project. `_` means unset.
+ * `null` is the default listing, which stays on `/projects`.
+ */
+export function projectFilterSelection(params: URLSearchParams): string | null {
+  const view = params.get('view') === 'room' ? 'room' : 'project'
+  const parts = projectFilterKeys.map((key) => filterPart(params, key))
+  if (view !== 'room' && parts.every((part) => part === '_')) return null
+  return [view, ...parts].join('~')
+}
+
+/** Route params for a selection produced by `projectFilterSelection`. */
+export function parseProjectFilterSelection(
+  selection: string,
+): Record<string, string> | null {
+  const parts = selection.split('~')
+  if (parts.length !== 5) return null
+  const [view, type, style, space, project] = parts
+  if (view !== 'project' && view !== 'room') return null
+  const params: Record<string, string> = {}
+  if (view === 'room') params.view = 'room'
+  const assign = (key: string, value: string) => {
+    if (value === '_') return true
+    if (!filterSegment.test(value)) return false
+    params[key] = value
+    return true
+  }
+  if (!assign('type', type)) return null
+  if (!assign('style', style)) return null
+  if (!assign('space', space)) return null
+  if (!assign('project', project)) return null
+  if (view === 'project' && !params.type && !params.style && !params.space && !params.project) {
+    return null
+  }
+  return params
+}
+
+/**
+ * Filtered project listings are rewritten to a path the CDN can cache.
+ * Locale is already in the path, so each query string is its own cache entry.
+ * The browser URL keeps the query string. `view=project` with no other filter
+ * is the default listing and stays on `/projects`.
  */
 export function projectsFilterRewrite(pathname: string, params: URLSearchParams): string | null {
   const { pathname: bare } = splitLocalePath(pathname)
   if (bare !== '/projects') return null
-  const filtered = projectFilterKeys.some((key) => Boolean(params.get(key)))
-  if (!filtered && params.get('view') !== 'room') return null
-  return `${pathname}/query`
+  const selection = projectFilterSelection(params)
+  if (!selection) return null
+  const prefix = pathname === '/zh' || pathname.startsWith('/zh/') ? '/zh' : ''
+  return `${prefix}/projects/filters/${selection}`
+}
+
+/** ISR paths for every cached filter combination. `revalidatePath` matches the pattern. */
+export function filteredProjectPaths(): string[] {
+  return ['/projects/filters/[selection]', '/zh/projects/filters/[selection]']
 }
 
 /** English and Chinese HTML for one public path. Both are separate CDN entries. */

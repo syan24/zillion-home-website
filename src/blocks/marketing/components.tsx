@@ -22,7 +22,7 @@ function placed(image: Upload, imageAlt?: string | null, use: 'card' | 'feature'
   return resolveMedia(image, imageAlt, use)
 }
 
-export function PageIntroBlock(props: {
+export async function PageIntroBlock(props: {
   layout?: 'split' | 'text' | null
   eyebrow?: string | null
   heading?: string | null
@@ -37,12 +37,12 @@ export function PageIntroBlock(props: {
     <PageIntro
       {...intro}
       measure={pageSlug === 'about' ? 'about' : 'services'}
-      image={placed(image, imageAlt, 'hero')}
+      image={await placed(image, imageAlt, 'hero')}
     />
   )
 }
 
-export function ServiceCardsBlock(props: {
+export async function ServiceCardsBlock(props: {
   variant?: 'grid' | 'pair' | null
   eyebrow?: string | null
   heading?: string | null
@@ -66,15 +66,17 @@ export function ServiceCardsBlock(props: {
       heading={props.heading}
       headingAccent={props.headingAccent}
       body={props.body}
-      cards={(props.cards || []).map((card) => ({
-        ...card,
-        image: placed(card.image, card.imageAlt, 'card'),
-      }))}
+      cards={await Promise.all(
+        (props.cards || []).map(async (card) => ({
+          ...card,
+          image: await placed(card.image, card.imageAlt, 'card'),
+        })),
+      )}
     />
   )
 }
 
-export function SplitFeatureBlock(props: {
+export async function SplitFeatureBlock(props: {
   variant?: 'briefs' | 'checklist' | 'darkCopy' | null
   eyebrow?: string | null
   heading?: string | null
@@ -95,16 +97,18 @@ export function SplitFeatureBlock(props: {
   return (
     <SplitFeature
       {...props}
-      image={placed(props.image, props.imageAlt)}
-      items={(props.items || []).map((item) => ({
-        ...item,
-        image: placed(item.image, item.imageAlt, 'card'),
-      }))}
+      image={await placed(props.image, props.imageAlt)}
+      items={await Promise.all(
+        (props.items || []).map(async (item) => ({
+          ...item,
+          image: await placed(item.image, item.imageAlt, 'card'),
+        })),
+      )}
     />
   )
 }
 
-export function ProcessSectionBlock(props: {
+export async function ProcessSectionBlock(props: {
   variant?: 'split' | 'centered' | null
   eyebrow?: string | null
   heading?: string | null
@@ -124,10 +128,12 @@ export function ProcessSectionBlock(props: {
   return (
     <ProcessSection
       {...props}
-      trustItems={(props.trustItems || []).map((item) => ({
-        ...item,
-        image: placed(item.image, item.imageAlt, 'card'),
-      }))}
+      trustItems={await Promise.all(
+        (props.trustItems || []).map(async (item) => ({
+          ...item,
+          image: await placed(item.image, item.imageAlt, 'card'),
+        })),
+      )}
     />
   )
 }
@@ -140,7 +146,7 @@ export function CategoryBarBlock(props: {
   return <CategoryBar {...props} />
 }
 
-export function CtaBandBlock(props: {
+export async function CtaBandBlock(props: {
   eyebrow?: string | null
   tone?: 'dark' | 'light' | null
   heading?: string | null
@@ -150,7 +156,7 @@ export function CtaBandBlock(props: {
   imageAlt?: string | null
 }) {
   const { image, imageAlt, ...band } = props
-  return <CtaBand {...band} image={placed(image, imageAlt, 'hero')} />
+  return <CtaBand {...band} image={await placed(image, imageAlt, 'hero')} />
 }
 
 export function ProseSectionBlock(props: {
@@ -187,10 +193,12 @@ export async function ServiceDetailsBlock(props: {
   return (
     <ServiceDetails
       featuresLabel={props.featuresLabel || undefined}
-      services={(props.services || []).map((service) => ({
-        ...service,
-        image: placed(service.image, service.imageAlt),
-      }))}
+      services={await Promise.all(
+        (props.services || []).map(async (service) => ({
+          ...service,
+          image: await placed(service.image, service.imageAlt),
+        })),
+      )}
     />
   )
 }

@@ -27,7 +27,7 @@ export default async function EnquiryPage() {
   const locale = await getLocale()
   const copy = getMessages(locale).enquiry
   const editorial = await getCachedGlobal('enquiry-page', 1, locale, false)()
-  const image = resolveMedia(editorial?.image, editorial?.imageAlt, 'hero')
+  const image = await resolveMedia(editorial?.image, editorial?.imageAlt, 'hero')
   const payload = await getPayload({ config: configPromise })
   const form = await loadEnquiryForm(payload, locale)
 
