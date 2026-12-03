@@ -59,7 +59,7 @@ export default async function ProjectsPage({ searchParams }: Args) {
   const mode = galleryMode(viewParam, filters)
   const portfolio = await loadPortfolio(locale, filters)
   const filtered = hasProjectFilters(filters)
-  const cmsHero = resolveMedia(editorial?.hero, editorial?.heroAlt)
+  const cmsHero = resolveMedia(editorial?.hero, editorial?.heroAlt, 'hero')
   const hero = cmsHero.src
     ? { src: cmsHero.src, alt: cmsHero.alt, projectTitle: '' }
     : null
@@ -73,9 +73,12 @@ export default async function ProjectsPage({ searchParams }: Args) {
         <div className="absolute inset-0">
           <PlaceholderImage
             src={hero?.src}
+            srcSet={cmsHero.srcSet}
+            sizes={cmsHero.sizes}
             alt={hero?.alt || copy.heroAlt}
             className="h-full w-full"
             aspectRatio="auto"
+            priority
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[rgba(20,18,15,0.6)] via-[rgba(20,18,15,0.2)] to-[rgba(20,18,15,0.85)]" />
         </div>
@@ -194,6 +197,8 @@ export default async function ProjectsPage({ searchParams }: Args) {
                     <div className="aspect-[4/5] overflow-hidden bg-[#d9d2c5]">
                       <PlaceholderImage
                         src={project.coverSrc || undefined}
+                        srcSet={project.coverSrcSet || undefined}
+                        sizes={project.coverSizes || undefined}
                         alt={project.coverAlt}
                         aspectRatio="auto"
                         className="h-full w-full motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105"

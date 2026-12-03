@@ -8,6 +8,7 @@ import { fileURLToPath } from 'url'
 import { Enquiries } from './collections/Enquiries'
 import { EnquiryFiles } from './collections/EnquiryFiles'
 import { Media } from './collections/Media'
+import { publicMediaStorage } from './collections/mediaStorage'
 import { Pages } from './collections/Pages'
 import { ProjectImages } from './collections/ProjectImages'
 import { ProjectSWMS } from './collections/ProjectSWMS'
@@ -117,7 +118,9 @@ export default buildConfig({
       // so local migrations match production (where the plugin is enabled).
       alwaysInsertFields: true,
       collections: {
-        media: true,
+        // Public photographs. See mediaStorage.ts. Enquiry files and SWMS
+        // files stay on the Payload file route.
+        media: publicMediaStorage,
         'enquiry-files': {
           prefix: 'enquiry-files/',
         },

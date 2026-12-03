@@ -2,21 +2,24 @@ import type { Metadata } from 'next'
 
 import type { Media, Page, Config } from '../payload-types'
 
+import { resolvePublicImage } from '@/lib/media/publicImage'
+
 import { mergeOpenGraph } from './mergeOpenGraph'
 import { getServerSideURL } from './getURL'
 
+function absoluteUrl(url: string) {
+  if (/^https?:\/\//i.test(url)) return url
+  const serverUrl = getServerSideURL().replace(/\/$/, '')
+  return `${serverUrl}${url.startsWith('/') ? url : `/${url}`}`
+}
+
 const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
-  const serverUrl = getServerSideURL()
+  const fallback = absoluteUrl('/website-template-OG.webp')
 
-  let url = serverUrl + '/website-template-OG.webp'
+  if (!image || typeof image !== 'object' || !('url' in image)) return fallback
 
-  if (image && typeof image === 'object' && 'url' in image) {
-    const ogUrl = image.sizes?.og?.url
-
-    url = ogUrl ? serverUrl + ogUrl : serverUrl + image.url
-  }
-
-  return url
+  const og = resolvePublicImage(image, 'og')
+  return og?.src ? absoluteUrl(og.src) : fallback
 }
 
 export const generateMeta = async (args: {

@@ -3,11 +3,14 @@ import { cn } from '@/utilities/ui'
 
 interface PlaceholderImageProps {
   src?: string
+  srcSet?: string
+  sizes?: string
   alt?: string
   className?: string
   aspectRatio?: 'square' | '4/3' | '3/4' | '16/9' | '3/2' | 'auto'
   overlay?: boolean
   label?: string
+  priority?: boolean
   children?: React.ReactNode
 }
 
@@ -22,11 +25,14 @@ const aspectRatioClasses = {
 
 export function PlaceholderImage({
   src,
+  srcSet,
+  sizes,
   alt = '',
   className,
   aspectRatio = '4/3',
   overlay = false,
   label,
+  priority = false,
   children,
 }: PlaceholderImageProps) {
   const hasImage = src && src.length > 0
@@ -43,9 +49,13 @@ export function PlaceholderImage({
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={src}
+          srcSet={srcSet}
+          sizes={srcSet ? sizes : undefined}
           alt={alt}
           className="absolute inset-0 w-full h-full object-cover"
-          loading="lazy"
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
+          decoding="async"
         />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center">

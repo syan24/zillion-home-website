@@ -104,6 +104,20 @@ This repairs orphan rows. A previous deploy can insert Media documents whose fil
 
 `pnpm seed:swms` still seeds only the SWMS demo. It does not repair website images.
 
+### Public image sizes
+
+Payload generates `thumbnail`, `square`, `small`, `medium`, `large`, `xlarge`, and `og` when an image is uploaded. `sharp` is passed in `payload.config.ts`, including for browser uploads that land in Vercel Blob first. The public site uses those files: cards use the smallest size at least 600px wide, room grids 900px, half-width photos 1400px, and heroes and the lightbox 1920px. The camera original stays in Media for Admin and for an explicit gallery download. A photograph whose long edge is over 2400px, or whose file is over 1.5MB, is not used on a public page when no generated size is stored.
+
+With `BLOB_READ_WRITE_TOKEN`, the `media` collection sets `disablePayloadAccessControl`. Reads then return the public Blob CDN URL (`https://<store>.public.blob.vercel-storage.com/...`) for the original and for each size. The browser does not load those images through `/api/media/file`. A 404 from that Media route is expected while the Blob token is set. The seed still leaves the file alone when the Blob API `head` call succeeds. Enquiry files and SWMS files are unchanged: enquiry files are not in the public library, and SWMS PDFs are still opened through `/swms/[token]/files/[accessToken]`.
+
+Rows already in production have these sizes. The seed does not re-upload a healthy file, so it does not rebuild sizes for an editor’s photograph. If a raster image large enough to need a size has none, run:
+
+```bash
+pnpm media:sizes
+```
+
+That command writes the missing sizes onto the same Media id. It does not change alt text, captions, or which image a page uses. It is safe to run again. It is not part of `seed:demo` or the Vercel build. Do not point it at the production Neon database from a laptop. Run it in an environment that already has that database and, for Blob files, `BLOB_READ_WRITE_TOKEN`. The command refuses a Neon URL when `VERCEL` is not `1`.
+
 ### Local
 
 ```bash

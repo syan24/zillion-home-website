@@ -40,10 +40,13 @@ export const Media: CollectionConfig = {
     },
   ],
   upload: {
-    // Upload to the public/media directory in Next.js making them publicly accessible even outside of Payload
+    // Local disk when BLOB_READ_WRITE_TOKEN is unset. With the token, the
+    // storage adapter stores the original and these sizes in public Blob.
     staticDir: path.resolve(dirname, '../../public/media'),
     adminThumbnail: 'thumbnail',
     focalPoint: true,
+    // Generated on every image upload (sharp is set in payload.config.ts).
+    // Public pages use these files. The original stays for Admin and download.
     imageSizes: [
       {
         name: 'thumbnail',

@@ -28,7 +28,7 @@ export default async function EnquiryPage() {
   const locale = await getLocale()
   const copy = getMessages(locale).enquiry
   const editorial = await getCachedGlobal('enquiry-page', 1, locale, false)()
-  const image = resolveMedia(editorial?.image, editorial?.imageAlt)
+  const image = resolveMedia(editorial?.image, editorial?.imageAlt, 'hero')
   const payload = await getPayload({ config: configPromise })
   const form = await loadEnquiryForm(payload, locale)
 
@@ -38,9 +38,12 @@ export default async function EnquiryPage() {
         <div className={`${photoHeroFrame} min-h-[70svh] lg:sticky lg:top-0 lg:min-h-screen`}>
           <PlaceholderImage
             src={image.src}
+            srcSet={image.srcSet}
+            sizes={image.sizes}
             alt={image.alt}
             className="absolute inset-0 h-full w-full"
             aspectRatio="auto"
+            priority
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[rgba(20,18,15,0.35)] via-[rgba(20,18,15,0.2)] to-[rgba(20,18,15,0.85)]" />
           <div className="relative flex flex-col justify-end gap-7 px-[clamp(24px,4vw,64px)] pb-14">

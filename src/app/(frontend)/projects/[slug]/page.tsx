@@ -101,7 +101,13 @@ export default async function ProjectDetailPage({ params, searchParams }: Args) 
             <div className="grid gap-6 md:grid-cols-3">
               {related.map((item) => (
                 <Link key={item.slug} href={`/projects/${item.slug}`} className="block overflow-hidden rounded bg-background">
-                  <PlaceholderImage src={item.src || undefined} alt={item.alt} aspectRatio="4/3" />
+                  <PlaceholderImage
+                    src={item.src || undefined}
+                    srcSet={item.srcSet || undefined}
+                    sizes={item.sizes || undefined}
+                    alt={item.alt}
+                    aspectRatio="4/3"
+                  />
                   <div className="p-4">
                     <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
                       {labelForProjectType(item.type, editorial?.types)}

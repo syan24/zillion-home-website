@@ -47,12 +47,16 @@ export function Lightbox({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={item.src}
+                srcSet={item.srcSet}
+                sizes={item.srcSet ? item.sizes : undefined}
                 alt={item.alt}
                 className={
                   layout === 'masonry'
                     ? 'h-auto w-full object-cover motion-safe:transition-transform motion-safe:duration-700 hover:scale-[1.02]'
                     : 'aspect-[4/3] w-full object-cover'
                 }
+                loading="lazy"
+                decoding="async"
               />
             </button>
             {layout === 'masonry' ? (
@@ -82,7 +86,14 @@ export function Lightbox({
           <button type="button" className="absolute inset-0" aria-label={copy.closeLightbox} onClick={() => setOpenId(null)} />
           <div className="relative z-10 w-full max-w-5xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={image.src} alt={image.alt} className="max-h-[75vh] w-full object-contain" />
+            <img
+              src={image.fullSrc}
+              srcSet={image.fullSrcSet}
+              sizes={image.fullSrcSet ? image.fullSizes : undefined}
+              alt={image.alt}
+              className="max-h-[75vh] w-full object-contain"
+              decoding="async"
+            />
             <div className="mt-4 flex flex-col gap-3 text-white md:flex-row md:items-center md:justify-between">
               <div>
                 <p className="font-serif text-2xl font-light">{image.title}</p>

@@ -6,7 +6,21 @@ import { Button } from '@/components/ui/button'
 import { relatedProjectHrefForAnchor } from '@/lib/projects/types'
 import { cn } from '@/utilities/ui'
 
-export type MarketingImage = { src?: string | null; alt?: string | null }
+export type MarketingImage = {
+  src?: string | null
+  alt?: string | null
+  srcSet?: string | null
+  sizes?: string | null
+}
+
+function photoProps(image: MarketingImage | null | undefined, alt: string) {
+  return {
+    src: image?.src || undefined,
+    srcSet: image?.srcSet || undefined,
+    sizes: image?.sizes || undefined,
+    alt,
+  }
+}
 
 export type MarketingLink = {
   label?: string | null
@@ -187,10 +201,10 @@ export function HomeHero({
     <section className={cn(photoHeroFrame, homeHeroMin)}>
       <div className="absolute inset-0">
         <PlaceholderImage
-          src={image?.src || undefined}
-          alt={image?.alt || ''}
+          {...photoProps(image, image?.alt || '')}
           className="h-full w-full"
           aspectRatio="auto"
+          priority
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[rgba(20,18,15,0.55)] via-[rgba(20,18,15,0.12)] to-[rgba(20,18,15,0.82)]" />
       </div>
@@ -265,8 +279,7 @@ export function ServiceCards({
                 className="grid items-center gap-6 bg-background p-4 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.15fr)] sm:p-6"
               >
                 <PlaceholderImage
-                  src={card.image?.src || undefined}
-                  alt={card.image?.alt || card.title || ''}
+                  {...photoProps(card.image, card.image?.alt || card.title || '')}
                   aspectRatio="3/4"
                   className="bg-[#d9d2c5]"
                 />
@@ -306,8 +319,7 @@ export function ServiceCards({
             >
               <div className="aspect-[3/4] overflow-hidden bg-[#d9d2c5]">
                 <PlaceholderImage
-                  src={card.image?.src || undefined}
-                  alt={card.image?.alt || card.title || ''}
+                  {...photoProps(card.image, card.image?.alt || card.title || '')}
                   aspectRatio="auto"
                   className="h-full w-full motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105"
                 />
@@ -352,10 +364,10 @@ export function PageIntro({
       <section className={cn(photoHeroFrame, photoHeroMin)}>
         <div className="absolute inset-0">
           <PlaceholderImage
-            src={image?.src || undefined}
-            alt={image?.alt || ''}
+            {...photoProps(image, image?.alt || '')}
             className="h-full w-full"
             aspectRatio="auto"
+            priority
           />
           <div className={photoScrim} />
         </div>
@@ -536,8 +548,7 @@ export function SplitFeature({
         <div className={cn(wrap, 'grid items-center gap-16 lg:grid-cols-2 lg:gap-24')}>
           <div className="relative">
             <PlaceholderImage
-              src={image?.src || undefined}
-              alt={image?.alt || ''}
+              {...photoProps(image, image?.alt || '')}
               aspectRatio="3/4"
               className="bg-[#d9d2c5]"
             />
@@ -613,8 +624,7 @@ export function SplitFeature({
             <MarketingLinks links={links} />
           </div>
           <PlaceholderImage
-            src={image?.src || undefined}
-            alt={image?.alt || ''}
+            {...photoProps(image, image?.alt || '')}
             aspectRatio="square"
             className="bg-[#d9d2c5]"
           />
@@ -657,8 +667,7 @@ export function SplitFeature({
         </div>
         <div className="relative">
           <PlaceholderImage
-            src={image?.src || undefined}
-            alt={image?.alt || ''}
+            {...photoProps(image, image?.alt || '')}
             aspectRatio="3/4"
             className="bg-[#d9d2c5]"
           />
@@ -819,10 +828,10 @@ export function CtaBand({
       {photo && (
         <div className="absolute inset-0">
           <PlaceholderImage
-            src={image?.src || undefined}
-            alt={image?.alt || ''}
+            {...photoProps(image, image?.alt || '')}
             className="h-full w-full"
             aspectRatio="auto"
+            priority
           />
           <div className="absolute inset-0 bg-[rgba(22,20,17,0.68)]" />
         </div>
@@ -890,8 +899,7 @@ export function ServiceDetails({
           className="scroll-mt-28 grid items-center gap-12 lg:grid-cols-2 lg:gap-24"
         >
           <PlaceholderImage
-            src={service.image?.src || undefined}
-            alt={service.image?.alt || service.title || ''}
+            {...photoProps(service.image, service.image?.alt || service.title || '')}
             aspectRatio="3/4"
             className={cn('bg-[#d9d2c5]', index % 2 === 1 && 'lg:order-2')}
           />
