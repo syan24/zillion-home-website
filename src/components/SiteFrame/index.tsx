@@ -31,9 +31,9 @@ const cormorant = Cormorant_Garamond({
 /**
  * Public marketing shell. Locale comes from the route, not the cookie, so the
  * rendered HTML is safe to store on a shared CDN.
- * One hour matches the layout `revalidate` value. An editor save calls
- * `revalidatePath` for both locales; until that runs, a warm CDN entry can
- * still be served.
+ * The layout `revalidate` of 3600 is the shared ISR window. An editor save
+ * calls `revalidatePath` for both locales; until that runs, a warm CDN entry
+ * can still be served. `x-nextjs-stale-time` does not set that window.
  */
 export async function SiteFrame({
   locale,
