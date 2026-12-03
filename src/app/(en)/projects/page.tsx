@@ -63,7 +63,7 @@ export async function ProjectsPageScreen({
   const mode = galleryMode(viewParam, filters)
   const portfolio = await loadPortfolio(locale, filters)
   const filtered = hasProjectFilters(filters)
-  const cmsHero = resolveMedia(editorial?.hero, editorial?.heroAlt, 'hero')
+  const cmsHero = await resolveMedia(editorial?.hero, editorial?.heroAlt, 'hero')
   const hero = cmsHero.src
     ? { src: cmsHero.src, alt: cmsHero.alt, projectTitle: '' }
     : null
@@ -112,8 +112,10 @@ export async function ProjectsPageScreen({
         {editorial?.intro ? (
           <p className="max-w-xl text-copy leading-8 text-foreground">{editorial.intro}</p>
         ) : null}
+        {/* Plain anchors. Next.js <Link> only changes the query string in the
+            client and never runs the filter rewrite, so the listing would stay stale. */}
         <div className="grid grid-cols-2 border border-foreground text-menu uppercase tracking-[0.28em]">
-          <Link
+          <a
             href={chipHref({ ...filters, space: undefined }, 'project')}
             aria-current={mode === 'project' ? 'page' : undefined}
             className={
@@ -123,8 +125,8 @@ export async function ProjectsPageScreen({
             }
           >
             {editorial?.byProject}
-          </Link>
-          <Link
+          </a>
+          <a
             href={chipHref({ ...filters, project: undefined, type: undefined }, 'room')}
             aria-current={mode === 'room' ? 'page' : undefined}
             className={
@@ -134,7 +136,7 @@ export async function ProjectsPageScreen({
             }
           >
             {editorial?.byRoom}
-          </Link>
+          </a>
         </div>
 
         {mode === 'project' ? (
@@ -182,12 +184,12 @@ export async function ProjectsPageScreen({
                   </StyleChip>
                 ))}
                 {filtered && (
-                  <Link
+                  <a
                     href={hrefFor('/projects?view=project#gallery')}
                     className="px-3 text-sm text-muted-foreground hover:text-foreground"
                   >
                     {copy.clear}
-                  </Link>
+                  </a>
                 )}
               </div>
             </div>
@@ -280,12 +282,12 @@ export async function ProjectsPageScreen({
                 </StyleChip>
               ))}
               {filtered && (
-                <Link
+                <a
                   href={hrefFor('/projects?view=room#gallery')}
                   className="px-3 text-sm text-muted-foreground hover:text-foreground"
                 >
                   {copy.clear}
-                </Link>
+                </a>
               )}
             </div>
             <DesktopProjectFilter
@@ -356,7 +358,7 @@ function StyleChip({
   children: React.ReactNode
 }) {
   return (
-    <Link
+    <a
       href={href}
       className={
         active
@@ -365,6 +367,6 @@ function StyleChip({
       }
     >
       {children}
-    </Link>
+    </a>
   )
 }

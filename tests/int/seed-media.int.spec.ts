@@ -184,17 +184,17 @@ describe('seed media repair', () => {
     const filePath = path.resolve('src/seed/assets', filename)
     const seedBytes = fs.statSync(filePath).size
     const updates: number[] = []
+    const row = {
+      id: 7,
+      filename,
+      filesize: seedBytes,
+      url: `/api/media/file/${filename}`,
+    }
     const payload = {
       find: async () => ({
-        docs: [
-          {
-            id: 7,
-            filename,
-            filesize: seedBytes,
-            url: `/api/media/file/${filename}`,
-          },
-        ],
+        docs: [row],
       }),
+      findByID: async () => row,
       update: async (args: { id: number; filePath?: string; overwriteExistingFiles?: boolean }) => {
         updates.push(args.id)
         expect(args.overwriteExistingFiles).toBe(true)
@@ -273,19 +273,19 @@ describe('seed media repair', () => {
     })
 
     const updates: string[] = []
+    const row = {
+      id: 4,
+      filename,
+      filesize: seedBytes,
+      url: `/api/media/file/${filename}`,
+      prefix: '',
+      _objectKey: null,
+    }
     const payload = {
       find: async () => ({
-        docs: [
-          {
-            id: 4,
-            filename,
-            filesize: seedBytes,
-            url: `/api/media/file/${filename}`,
-            prefix: '',
-            _objectKey: null,
-          },
-        ],
+        docs: [row],
       }),
+      findByID: async () => row,
       update: async (args: { overwriteExistingFiles?: boolean; filePath?: string }) => {
         uploaded = true
         updates.push(args.filePath || '')

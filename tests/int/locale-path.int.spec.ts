@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest'
 import {
   isLocaleRedirectExempt,
   localeRedirectPath,
+  filteredProjectPaths,
+  parseProjectFilterSelection,
+  projectFilterSelection,
   projectsFilterRewrite,
   publicCachePaths,
   splitLocalePath,
@@ -39,17 +42,38 @@ describe('public locale paths', () => {
     expect(isLocaleRedirectExempt('/zh/about')).toBe(true)
   })
 
-  it('sends filtered project listings to the dynamic route and leaves the default listing cached', () => {
+  it('sends filtered project listings to a cacheable path and leaves the default listing cached', () => {
     expect(projectsFilterRewrite('/projects', new URLSearchParams())).toBeNull()
     expect(projectsFilterRewrite('/projects', new URLSearchParams('view=project'))).toBeNull()
-    expect(projectsFilterRewrite('/projects', new URLSearchParams('view=room'))).toBe('/projects/query')
+    expect(projectsFilterRewrite('/projects', new URLSearchParams('type=NOT A SLUG'))).toBeNull()
+    expect(projectsFilterRewrite('/projects', new URLSearchParams('view=room'))).toBe(
+      '/projects/filters/room~_~_~_~_',
+    )
     expect(projectsFilterRewrite('/projects', new URLSearchParams('space=kitchen'))).toBe(
-      '/projects/query',
+      '/projects/filters/project~_~_~kitchen~_',
     )
     expect(projectsFilterRewrite('/zh/projects', new URLSearchParams('type=residential'))).toBe(
-      '/zh/projects/query',
+      '/zh/projects/filters/project~residential~_~_~_',
     )
-    expect(projectsFilterRewrite('/zh/projects/query', new URLSearchParams('space=kitchen'))).toBeNull()
+    expect(projectsFilterRewrite('/zh/projects/filters/project~residential~_~_~_', new URLSearchParams('space=kitchen'))).toBeNull()
+
+    const room = new URLSearchParams('view=room&type=residential-construction&style=contemporary')
+    const selection = 'room~residential-construction~contemporary~_~_'
+    expect(projectFilterSelection(room)).toBe(selection)
+    expect(projectFilterSelection(new URLSearchParams('style=contemporary&type=residential-construction&view=room'))).toBe(
+      selection,
+    )
+    expect(parseProjectFilterSelection(selection)).toEqual({
+      view: 'room',
+      type: 'residential-construction',
+      style: 'contemporary',
+    })
+    expect(parseProjectFilterSelection('project~_~_~_~_')).toBeNull()
+    expect(parseProjectFilterSelection('../etc')).toBeNull()
+    expect(filteredProjectPaths()).toEqual([
+      '/projects/filters/[selection]',
+      '/zh/projects/filters/[selection]',
+    ])
   })
 
   it('prefixes Chinese filter links and revalidates both HTML entries', () => {

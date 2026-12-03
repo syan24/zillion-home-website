@@ -28,7 +28,7 @@ type BuilderHeroProps = {
   media?: number | Media | null
 }
 
-export const BuilderHero: React.FC<BuilderHeroProps> = ({
+export const BuilderHero: React.FC<BuilderHeroProps> = async ({
   eyebrow,
   headline,
   headlineAccent,
@@ -66,7 +66,7 @@ export const BuilderHero: React.FC<BuilderHeroProps> = ({
       headline={headline}
       headlineAccent={headlineAccent}
       description={description}
-      image={resolveMedia(media, null, 'hero')}
+      image={await resolveMedia(media, null, 'hero')}
       badgePrimary={badgePrimary}
       badgeSecondary={badgeSecondary}
       badgeMuted={badgeMuted}

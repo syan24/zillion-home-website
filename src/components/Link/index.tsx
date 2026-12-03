@@ -45,12 +45,24 @@ export const CMSLink: React.FC<CMSLinkType> = (props) => {
   if (!rawHref) return null
 
   const href = locale ? withLocale(locale, rawHref) : rawHref
+  const pathOnly = (href || '').split(/[?#]/)[0]
+  // A client transition to the same `/projects` pathname keeps the filter query.
+  // A normal link loads the cached listing and drops that query.
+  const listing = pathOnly === '/projects' || pathOnly === '/zh/projects'
 
   const size = appearance === 'link' ? 'clear' : sizeFromProps
   const newTabProps = newTab ? { rel: 'noopener noreferrer', target: '_blank' } : {}
 
   /* Ensure we don't break any styles set by richText */
   if (appearance === 'inline') {
+    if (listing) {
+      return (
+        <a className={cn(className)} href={href || url || ''} {...newTabProps}>
+          {label && label}
+          {children && children}
+        </a>
+      )
+    }
     return (
       <Link className={cn(className)} href={href || url || ''} {...newTabProps}>
         {label && label}
@@ -61,10 +73,17 @@ export const CMSLink: React.FC<CMSLinkType> = (props) => {
 
   return (
     <Button asChild className={className} size={size} variant={appearance}>
-      <Link className={cn(className)} href={href || url || ''} {...newTabProps}>
-        {label && label}
-        {children && children}
-      </Link>
+      {listing ? (
+        <a className={cn(className)} href={href || url || ''} {...newTabProps}>
+          {label && label}
+          {children && children}
+        </a>
+      ) : (
+        <Link className={cn(className)} href={href || url || ''} {...newTabProps}>
+          {label && label}
+          {children && children}
+        </Link>
+      )}
     </Button>
   )
 }

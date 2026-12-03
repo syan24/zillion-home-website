@@ -4,7 +4,9 @@ import { publicMediaStorage } from '@/collections/mediaStorage'
 import {
   isCameraOriginal,
   needsPublicSizeBackfill,
+  omitUnservedFiles,
   resolvePublicImage,
+  sizeBackfillDecision,
   type PublicMediaSource,
 } from '@/lib/media/publicImage'
 
@@ -127,6 +129,51 @@ describe('public image variants', () => {
     expect(needsPublicSizeBackfill(small)).toBe(false)
     expect(needsPublicSizeBackfill(svg)).toBe(false)
     expect(needsPublicSizeBackfill(seedPhoto)).toBe(false)
+  })
+
+  it('uses a real size that is present and skips a size URL that is not', () => {
+    const missing = new Set([
+      'https://store1.public.blob.vercel-storage.com/c4b1f910-7ff6-4ff4-a2db-335d9ef4446f/DSC03791-600x907.jpg',
+    ])
+    const card = resolvePublicImage(omitUnservedFiles(camera, missing), 'card')
+    expect(card?.src).toContain('DSC03791-900x1361.jpg')
+    expect(card?.src).not.toContain('DSC03791-600x907.jpg')
+    expect(card?.src).not.toContain('/api/media/file/')
+    expect(card?.srcSet).not.toContain('DSC03791-600x907.jpg')
+  })
+
+  it('uses a small original when every generated size file is missing', () => {
+    const ghost = omitUnservedFiles(seedPhoto, new Set([
+      'kew-exterior-300x200.jpg',
+      'kew-exterior-600x400.jpg',
+      'kew-exterior-900x600.jpg',
+      'kew-exterior-1400x934.jpg',
+      'kew-exterior-1200x630.jpg',
+      '/api/media/file/kew-exterior-300x200.jpg',
+      '/api/media/file/kew-exterior-600x400.jpg',
+      '/api/media/file/kew-exterior-900x600.jpg',
+      '/api/media/file/kew-exterior-1400x934.jpg',
+      '/api/media/file/kew-exterior-1200x630.jpg',
+    ]))
+    const card = resolvePublicImage(ghost, 'card')
+    expect(card?.src).toContain('/api/media/file/kew-exterior.jpg')
+    expect(card?.src).not.toContain('600x')
+    expect(card?.srcSet).toBeUndefined()
+  })
+
+  it('does not publish a camera original when its generated files are missing', () => {
+    const urls = Object.values(camera.sizes || {}).flatMap((file) => [
+      file?.url || '',
+      file?.filename || '',
+    ])
+    const stripped = omitUnservedFiles(camera, new Set(urls.filter(Boolean)))
+    expect(resolvePublicImage(stripped, 'card')).toBeNull()
+    expect(resolvePublicImage(stripped, 'lightbox')).toBeNull()
+    expect(sizeBackfillDecision({ expectsSizes: true, listed: 7, missing: 7 }).reason).toBe(
+      'a generated size file is missing',
+    )
+    expect(sizeBackfillDecision({ expectsSizes: true, listed: 0, missing: 0 }).repair).toBe(true)
+    expect(sizeBackfillDecision({ expectsSizes: true, listed: 7, missing: 0 }).repair).toBe(false)
   })
 
   it('asks for a backfill when a normal photograph has no sizes yet', () => {

@@ -4,8 +4,10 @@ import config from '@payload-config'
 import { regenerateMissingPublicSizes } from '@/lib/media/regeneratePublicSizes'
 
 /**
- * One-time backfill for Media rows that never received image sizes.
- * Does not change alt, caption, or which file a page points at.
+ * Backfill for Media rows whose public size files are missing.
+ * A row that already has size filenames is included when those files are not
+ * on disk or in Vercel Blob. Does not change alt, caption, or which file a
+ * page points at.
  *
  * Do not point this at the production Neon database from a laptop.
  * Run it where that database is already the deployment environment.

@@ -111,16 +111,125 @@ export function isCameraOriginal(media: PublicMediaSource): boolean {
   return false
 }
 
+const storedSizeNames = ['thumbnail', 'square', 'small', 'medium', 'large', 'xlarge', 'og'] as const
+
+export type StoredSizeName = (typeof storedSizeNames)[number]
+
 /**
- * True when a raster upload is large enough that Payload should have written at least one
- * image size, and the document has none. Re-running the backfill after a successful
- * regenerate is a no-op. Images smaller than the thumbnail are left as the original.
+ * A photograph large enough that Payload should store resized files.
+ * Icons and SVG files are left as the original.
  */
-export function needsPublicSizeBackfill(media: PublicMediaSource): boolean {
+export function expectsGeneratedSizes(media: PublicMediaSource): boolean {
   if (!media.filename || !isRasterImage(media)) return false
-  if (hasGeneratedSize(media)) return false
   if ((media.filesize ?? 0) > cameraByteLimit) return true
   return (media.width ?? 0) >= 300 || (media.height ?? 0) >= 300
+}
+
+/**
+ * True when a raster upload is large enough that Payload should have written at least one
+ * image size, and the document has none. A row that already lists size filenames still
+ * needs a file check: the filenames can point at Blob objects that were never uploaded.
+ * Images smaller than the thumbnail are left as the original.
+ */
+export function needsPublicSizeBackfill(media: PublicMediaSource): boolean {
+  if (!expectsGeneratedSizes(media)) return false
+  return !hasGeneratedSize(media)
+}
+
+/**
+ * Whether `pnpm media:sizes` should look at this row.
+ * Metadata alone is not proof the size file exists.
+ */
+export function sizeBackfillDecision(args: {
+  expectsSizes: boolean
+  listed: number
+  missing: number
+}): { repair: boolean; reason: string } {
+  if (!args.expectsSizes) {
+    return { repair: false, reason: 'image does not need generated sizes' }
+  }
+  if (args.listed === 0) {
+    return { repair: true, reason: 'generated sizes are not stored' }
+  }
+  if (args.missing > 0) {
+    return { repair: true, reason: 'a generated size file is missing' }
+  }
+  return { repair: false, reason: 'generated size files are present' }
+}
+
+export type ListedSizeEntry = {
+  name: StoredSizeName
+  url: string | null
+  filename: string | null
+  width: number | null
+}
+
+export function listedSizeEntries(media: PublicMediaSource): ListedSizeEntry[] {
+  const sizes = media.sizes
+  if (!sizes) return []
+  const entries: ListedSizeEntry[] = []
+  for (const name of storedSizeNames) {
+    const file = sizes[name]
+    const filename = file?.filename?.trim() || null
+    const url = file?.url?.trim() || null
+    if (!filename && !url) continue
+    const width = typeof file?.width === 'number' && file.width > 0 ? file.width : null
+    entries.push({ name, url, filename, width })
+  }
+  return entries
+}
+
+/** URLs and filenames that identify one stored file. Query strings are ignored. */
+export function fileIdentities(file: SizedFile | null | undefined): string[] {
+  if (!file) return []
+  const ids: string[] = []
+  const url = file.url?.trim()
+  if (url) {
+    ids.push(url)
+    const bare = url.split('?')[0]
+    if (bare && bare !== url) ids.push(bare)
+  }
+  const name = file.filename?.trim()
+  if (name && !name.includes('/') && !name.includes('\\') && !name.includes('..')) {
+    ids.push(name)
+    ids.push(`/api/media/file/${encodeURIComponent(name)}`)
+  }
+  return ids
+}
+
+/**
+ * Drop size files, and the original, whose identities are in `unserved`.
+ * Clearing the filename as well stops the `/api/media/file` fallback, which
+ * returns an error once Media is served from Blob.
+ */
+export function omitUnservedFiles(
+  media: PublicMediaSource,
+  unserved: ReadonlySet<string>,
+): PublicMediaSource {
+  const hit = (file: SizedFile | null | undefined) =>
+    fileIdentities(file).some((identity) => unserved.has(identity))
+
+  let sizes = media.sizes
+  let changed = false
+  if (sizes) {
+    const next: NonNullable<PublicMediaSource['sizes']> = { ...sizes }
+    for (const name of storedSizeNames) {
+      const file = next[name]
+      if (!file || !hit(file)) continue
+      next[name] = { ...file, url: null, filename: null }
+      changed = true
+    }
+    if (changed) sizes = next
+  }
+
+  const originalHit = hit(media)
+  if (!changed && !originalHit) return media
+  return {
+    ...media,
+    sizes,
+    url: originalHit ? null : media.url,
+    filename: originalHit ? null : media.filename,
+  }
 }
 
 export function hasGeneratedSize(media: PublicMediaSource): boolean {

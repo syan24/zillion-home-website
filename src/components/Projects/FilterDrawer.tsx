@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import React, { useState } from 'react'
 
 import type { SiteLocale } from '@/i18n/config'
@@ -87,12 +86,12 @@ export function FilterDrawer({
               >
                 {copy.apply}
               </button>
-              <Link
+              <a
                 href={clearHref}
                 className="flex-1 rounded border border-border px-4 py-3 text-center text-sm"
               >
                 {copy.clear}
-              </Link>
+              </a>
             </div>
           </form>
         </div>
@@ -144,12 +143,9 @@ export function DesktopProjectFilter({
         >
           {copy.apply}
         </button>
-        <Link
-          href={clearHref}
-          className="rounded border border-border px-4 py-2 text-sm"
-        >
+        <a href={clearHref} className="rounded border border-border px-4 py-2 text-sm">
           {copy.clear}
-        </Link>
+        </a>
       </div>
     </form>
   )

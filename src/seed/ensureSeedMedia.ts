@@ -421,7 +421,18 @@ export async function ensureSeedMedia(
   for (const doc of existing.docs) {
     const decision = await probeExisting(filename, doc, seedBytes)
     if (!decision.repair) {
-      console.log(`media ${filename}: kept (${decision.reason})`)
+      const { regenerateMissingPublicSizes } = await import('@/lib/media/regeneratePublicSizes')
+      const sizes = await regenerateMissingPublicSizes(payload, { ids: [doc.id] })
+      if (sizes.failed.length) {
+        throw new Error(
+          `media ${filename}: size files are listed but were not stored (${sizes.failed[0]?.message}).`,
+        )
+      }
+      console.log(
+        sizes.regenerated.length
+          ? `media ${filename}: generated missing image sizes`
+          : `media ${filename}: kept (${decision.reason})`,
+      )
       continue
     }
     console.log(`media ${filename}: re-upload (${decision.reason})`)
