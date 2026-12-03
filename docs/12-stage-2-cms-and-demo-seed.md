@@ -45,7 +45,7 @@ Pages is the only collection with live preview. The eye icon (and the separate P
 | `services` | `/services` |
 | any other slug | `/that-slug` |
 
-The admin locale (English or 中文) is sent with the preview. That sets the same `locale` cookie the public site uses, so the preview matches the locale you are editing. It also switches the public site in that browser until you change the language again.
+The admin locale (English or 中文) is sent with the preview. Chinese preview opens `/zh…`. English preview stays on the unprefixed path. The same `locale` cookie is set, so the public site in that browser keeps the language until the header control changes it. Draft preview bypasses the shared HTML cache.
 
 `PREVIEW_SECRET` must be set. Preview requests without a matching secret are rejected. You must be logged into the admin.
 
@@ -104,6 +104,20 @@ This repairs orphan rows. A previous deploy can insert Media documents whose fil
 
 `pnpm seed:swms` still seeds only the SWMS demo. It does not repair website images.
 
+### Public image sizes
+
+Payload generates `thumbnail`, `square`, `small`, `medium`, `large`, `xlarge`, and `og` when an image is uploaded. `sharp` is passed in `payload.config.ts`, including for browser uploads that land in Vercel Blob first. The public site uses those files: cards use the smallest size at least 600px wide, room grids 900px, half-width photos 1400px, and heroes and the lightbox 1920px. The camera original stays in Media for Admin and for an explicit gallery download. A photograph whose long edge is over 2400px, or whose file is over 1.5MB, is not used on a public page when no generated size is stored.
+
+With `BLOB_READ_WRITE_TOKEN`, the `media` collection sets `disablePayloadAccessControl`. Reads then return the public Blob CDN URL (`https://<store>.public.blob.vercel-storage.com/...`) for the original and for each size. The browser does not load those images through `/api/media/file`. A 404 from that Media route is expected while the Blob token is set. The seed still leaves the file alone when the Blob API `head` call succeeds. Enquiry files and SWMS files are unchanged: enquiry files are not in the public library, and SWMS PDFs are still opened through `/swms/[token]/files/[accessToken]`.
+
+Rows already in production have these sizes. The seed does not re-upload a healthy file, so it does not rebuild sizes for an editor’s photograph. If a raster image large enough to need a size has none, run:
+
+```bash
+pnpm media:sizes
+```
+
+That command writes the missing sizes onto the same Media id. It does not change alt text, captions, or which image a page uses. It is safe to run again. It is not part of `seed:demo` or the Vercel build. Do not point it at the production Neon database from a laptop. Run it in an environment that already has that database and, for Blob files, `BLOB_READ_WRITE_TOKEN`. The command refuses a Neon URL when `VERCEL` is not `1`.
+
 ### Local
 
 ```bash
@@ -130,7 +144,7 @@ pnpm payload migrate && pnpm seed:demo:deploy && pnpm build
 
 Header and footer labels are cached with `unstable_cache` and no expiry. That cache survives a Vercel deploy, and the seed writes those globals with revalidation turned off. The cache key includes the deployment id, so the new deployment reads Postgres after this seed instead of the previous deployment’s header or footer. A seed that leaves an already-correct footer label unchanged still picks up that label, because the previous deployment’s cache entry is no longer used.
 
-One Production redeploy with `SEED_DEMO=true` and the Blob token re-uploads broken seed files, including `service-residential.jpg` and the Kew and Armadale portfolio images, without deleting pages or project records. After that deploy, `/api/media/file/<filename>` for those seed files should return 200. Do not treat the live site as fixed until that deploy has finished.
+One Production redeploy with `SEED_DEMO=true` and the Blob token re-uploads broken seed files, including `service-residential.jpg` and the Kew and Armadale portfolio images, without deleting pages or project records. After that deploy, the public Blob URL for those files should return 200. Public Media no longer serves those bytes from `/api/media/file/<filename>` while the Blob token is set; that route staying on 404 is expected. Enquiry files and SWMS files still use their own file routes. Do not treat the live site as fixed until that deploy has finished.
 
 If the Vercel project overrides the build command and does not call `pnpm ci` or `vercel-build`, add `pnpm seed:demo:deploy` after `pnpm payload migrate`.
 

@@ -18,6 +18,7 @@
     "seed:swms": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/seed-swms.ts",
     "seed:demo": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/seed-demo.ts",
     "seed:demo:deploy": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/seed-demo-deploy.ts",
+    "media:sizes": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/regenerate-media-sizes.ts",
     "reinstall": "cross-env NODE_OPTIONS=--no-deprecation rm -rf node_modules && rm pnpm-lock.yaml && pnpm --ignore-workspace install",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "test": "pnpm run test:int && pnpm run test:e2e",

@@ -10,6 +10,8 @@ export type ProjectCardSource = {
   /** Style ids on each published gallery image. An empty list means that image has no style tag. */
   imageStyles: number[][]
   coverSrc: string | null
+  coverSrcSet?: string | null
+  coverSizes?: string | null
   coverAlt: string
 }
 

@@ -3,6 +3,8 @@ import { cn } from '@/utilities/ui'
 import Link from 'next/link'
 import React from 'react'
 
+import type { SiteLocale } from '@/i18n/config'
+import { withLocale } from '@/i18n/paths'
 import type { Page } from '@/payload-types'
 
 type CMSLinkType = {
@@ -18,11 +20,13 @@ type CMSLinkType = {
   size?: ButtonProps['size'] | null
   type?: 'custom' | 'reference' | null
   url?: string | null
+  locale?: SiteLocale
 }
 
 export const CMSLink: React.FC<CMSLinkType> = (props) => {
   const {
     type,
+    locale,
     appearance = 'inline',
     children,
     className,
@@ -33,12 +37,14 @@ export const CMSLink: React.FC<CMSLinkType> = (props) => {
     url,
   } = props
 
-  const href =
+  const rawHref =
     type === 'reference' && typeof reference?.value === 'object' && reference.value.slug
       ? `/${reference.value.slug}`
       : url
 
-  if (!href) return null
+  if (!rawHref) return null
+
+  const href = locale ? withLocale(locale, rawHref) : rawHref
 
   const size = appearance === 'link' ? 'clear' : sizeFromProps
   const newTabProps = newTab ? { rel: 'noopener noreferrer', target: '_blank' } : {}

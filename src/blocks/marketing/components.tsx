@@ -18,8 +18,8 @@ import {
 
 type Upload = number | Media | null | undefined
 
-function placed(image: Upload, imageAlt?: string | null) {
-  return resolveMedia(image, imageAlt)
+function placed(image: Upload, imageAlt?: string | null, use: 'card' | 'feature' | 'hero' = 'feature') {
+  return resolveMedia(image, imageAlt, use)
 }
 
 export function PageIntroBlock(props: {
@@ -37,7 +37,7 @@ export function PageIntroBlock(props: {
     <PageIntro
       {...intro}
       measure={pageSlug === 'about' ? 'about' : 'services'}
-      image={placed(image, imageAlt)}
+      image={placed(image, imageAlt, 'hero')}
     />
   )
 }
@@ -68,7 +68,7 @@ export function ServiceCardsBlock(props: {
       body={props.body}
       cards={(props.cards || []).map((card) => ({
         ...card,
-        image: placed(card.image, card.imageAlt),
+        image: placed(card.image, card.imageAlt, 'card'),
       }))}
     />
   )
@@ -98,7 +98,7 @@ export function SplitFeatureBlock(props: {
       image={placed(props.image, props.imageAlt)}
       items={(props.items || []).map((item) => ({
         ...item,
-        image: placed(item.image, item.imageAlt),
+        image: placed(item.image, item.imageAlt, 'card'),
       }))}
     />
   )
@@ -126,7 +126,7 @@ export function ProcessSectionBlock(props: {
       {...props}
       trustItems={(props.trustItems || []).map((item) => ({
         ...item,
-        image: placed(item.image, item.imageAlt),
+        image: placed(item.image, item.imageAlt, 'card'),
       }))}
     />
   )
@@ -150,7 +150,7 @@ export function CtaBandBlock(props: {
   imageAlt?: string | null
 }) {
   const { image, imageAlt, ...band } = props
-  return <CtaBand {...band} image={placed(image, imageAlt)} />
+  return <CtaBand {...band} image={placed(image, imageAlt, 'hero')} />
 }
 
 export function ProseSectionBlock(props: {

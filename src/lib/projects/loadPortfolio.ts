@@ -3,7 +3,7 @@ import { getPayload, type TypedLocale, type Where } from 'payload'
 
 import type { Media, Project, ProjectImage, Space, Style } from '@/payload-types'
 import type { SiteLocale } from '@/i18n/config'
-import { getMediaUrl } from '@/utilities/getMediaUrl'
+import { resolvePublicImage, type PublicImage, type PublicImageUse } from '@/lib/media/publicImage'
 
 import { hasProjectFilters, imageMatchesTerm, type ProjectFilters } from './filters'
 import { selectProjectCards, type ProjectCardSource } from './projectCards'
@@ -17,11 +17,13 @@ function asDoc<T>(value: Relation<T>): T | null {
   return value
 }
 
-function mediaSrc(media: Relation<Media>) {
+function mediaSrc(media: Relation<Media>, use: PublicImageUse) {
   const file = asDoc(media)
-  if (!file?.url) return null
+  if (!file) return null
+  const image = resolvePublicImage(file, use)
+  if (!image?.src) return null
   return {
-    src: getMediaUrl(file.url, file.updatedAt),
+    ...image,
     alt: file.alt || '',
     filename: file.filename || 'project-image.jpg',
   }
@@ -32,7 +34,18 @@ export type GalleryImage = {
   title: string
   caption: string | null
   alt: string
+  /** Room grid / masonry. A generated size, not the camera original. */
   src: string
+  srcSet?: string
+  sizes?: string
+  /** Open lightbox. The widest generated size that still fits a large screen. */
+  fullSrc: string
+  fullSrcSet?: string
+  fullSizes?: string
+  /** Project cover cards. */
+  cardSrc: string
+  cardSrcSet?: string
+  cardSizes?: string
   filename: string
   downloadHref: string | null
   projectSlug: string
@@ -60,19 +73,44 @@ function slugs(value: Relation<Space>[] | null | undefined) {
     .filter((slug): slug is string => Boolean(slug))
 }
 
+function variantFields(image: PublicImage | null) {
+  if (!image?.src) return null
+  return {
+    src: image.src,
+    srcSet: image.srcSet,
+    sizes: image.sizes,
+  }
+}
+
 function toGalleryImage(doc: ProjectImage): GalleryImage | null {
   const project = asDoc(doc.project)
-  const file = mediaSrc(doc.image)
-  if (!project?.slug || !file?.src) return null
+  const gallery = mediaSrc(doc.image, 'gallery')
+  const full = mediaSrc(doc.image, 'lightbox')
+  const card = mediaSrc(doc.image, 'card')
+  const display = gallery || card || full
+  if (!project?.slug || !display?.src) return null
   if (project._status && project._status !== 'published') return null
+
+  const galleryFields = variantFields(gallery) || variantFields(display)
+  const fullFields = variantFields(full) || galleryFields
+  const cardFields = variantFields(card) || galleryFields
+  if (!galleryFields || !fullFields || !cardFields) return null
 
   return {
     id: doc.id,
     title: doc.title,
     caption: doc.caption || null,
-    alt: file.alt || doc.title,
-    src: file.src,
-    filename: file.filename,
+    alt: display.alt || doc.title,
+    src: galleryFields.src,
+    srcSet: galleryFields.srcSet,
+    sizes: galleryFields.sizes,
+    fullSrc: fullFields.src,
+    fullSrcSet: fullFields.srcSet,
+    fullSizes: fullFields.sizes,
+    cardSrc: cardFields.src,
+    cardSrcSet: cardFields.srcSet,
+    cardSizes: cardFields.sizes,
+    filename: display.filename,
     downloadHref: doc.allowDownload ? `/projects/images/${doc.id}/download` : null,
     projectSlug: project.slug,
     projectTitle: project.title,
@@ -242,7 +280,7 @@ export async function loadPortfolio(locale: SiteLocale, filters: ProjectFilters)
   const cardSources: ProjectCardSource[] = publishedProjects
     .filter((project) => project.slug)
     .map((project) => {
-      const featured = mediaSrc(project.featuredImage)
+      const featured = mediaSrc(project.featuredImage, 'card')
       const fallback = covers.find((image) => image.projectSlug === project.slug)
       return {
         slug: project.slug as string,
@@ -251,7 +289,9 @@ export async function loadPortfolio(locale: SiteLocale, filters: ProjectFilters)
         location: publicProjectLocation(project),
         styleIds: styleIdsByProject.get(project.id) || [],
         imageStyles: imageStylesBySlug.get(project.slug as string) || [],
-        coverSrc: featured?.src || fallback?.src || null,
+        coverSrc: featured?.src || fallback?.cardSrc || null,
+        coverSrcSet: featured?.srcSet || fallback?.cardSrcSet || null,
+        coverSizes: featured?.sizes || fallback?.cardSizes || null,
         coverAlt: featured?.alt || fallback?.alt || project.title,
       }
     })
@@ -338,14 +378,19 @@ export async function loadProjectDetail(slug: string, locale: SiteLocale) {
   const related = (relatedResult.docs as Project[])
     .filter((item) => item.slug)
     .slice(0, 3)
-    .map((item) => ({
-      slug: item.slug as string,
-      title: item.title,
-      type: item.type,
-      location: publicProjectLocation(item),
-      src: mediaSrc(item.featuredImage)?.src || null,
-      alt: mediaSrc(item.featuredImage)?.alt || item.title,
-    }))
+    .map((item) => {
+      const cover = mediaSrc(item.featuredImage, 'card')
+      return {
+        slug: item.slug as string,
+        title: item.title,
+        type: item.type,
+        location: publicProjectLocation(item),
+        src: cover?.src || null,
+        srcSet: cover?.srcSet || null,
+        sizes: cover?.sizes || null,
+        alt: cover?.alt || item.title,
+      }
+    })
 
   const detail: ProjectDetail = {
     id: project.id,

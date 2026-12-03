@@ -1,19 +1,27 @@
 import type { Media } from '@/payload-types'
 
-import { getMediaUrl } from '@/utilities/getMediaUrl'
+import { resolvePublicImage, type PublicImageUse } from '@/lib/media/publicImage'
+
+export type { PublicImageUse }
 
 export function resolveMedia(
   media: number | Media | null | undefined,
   altOverride?: string | null,
-): { src?: string; alt: string } {
+  use: PublicImageUse = 'feature',
+): { src?: string; alt: string; srcSet?: string; sizes?: string } {
   if (!media || typeof media === 'number') {
     return { alt: altOverride || '' }
   }
 
-  const src = getMediaUrl(media.url, media.updatedAt)
+  const image = resolvePublicImage(media, use)
+  if (!image) {
+    return { alt: altOverride || media.alt || '' }
+  }
 
   return {
-    src: src || undefined,
-    alt: altOverride || media.alt || '',
+    src: image.src,
+    alt: altOverride || image.alt,
+    srcSet: image.srcSet,
+    sizes: image.sizes,
   }
 }

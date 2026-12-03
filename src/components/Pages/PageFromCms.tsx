@@ -7,7 +7,7 @@ import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { PayloadRedirects } from '@/components/PayloadRedirects'
 import { RenderHero } from '@/heros/RenderHero'
 import { isMarketingPage } from '@/utilities/pageContent'
-import PageClient from '@/app/(frontend)/[slug]/page.client'
+import PageClient from '@/app/(en)/[slug]/page.client'
 
 export function PageFromCms({
   page,

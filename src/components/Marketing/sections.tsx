@@ -3,10 +3,30 @@ import Link from 'next/link'
 
 import { PlaceholderImage } from '@/components/PlaceholderImage'
 import { Button } from '@/components/ui/button'
+import { getRequestLocale } from '@/i18n/getLocale'
+import { withLocale } from '@/i18n/paths'
 import { relatedProjectHrefForAnchor } from '@/lib/projects/types'
 import { cn } from '@/utilities/ui'
 
-export type MarketingImage = { src?: string | null; alt?: string | null }
+function localHref(href: string) {
+  return withLocale(getRequestLocale(), href)
+}
+
+export type MarketingImage = {
+  src?: string | null
+  alt?: string | null
+  srcSet?: string | null
+  sizes?: string | null
+}
+
+function photoProps(image: MarketingImage | null | undefined, alt: string) {
+  return {
+    src: image?.src || undefined,
+    srcSet: image?.srcSet || undefined,
+    sizes: image?.sizes || undefined,
+    alt,
+  }
+}
 
 export type MarketingLink = {
   label?: string | null
@@ -152,7 +172,7 @@ export function MarketingLinks({
           variant={marketingButtonVariant(link, tone)}
           className={linkChrome}
         >
-          <Link href={link.href || '/enquiry'}>{link.label}</Link>
+          <Link href={localHref(link.href || '/enquiry')}>{link.label}</Link>
         </Button>
       ))}
     </div>
@@ -187,10 +207,10 @@ export function HomeHero({
     <section className={cn(photoHeroFrame, homeHeroMin)}>
       <div className="absolute inset-0">
         <PlaceholderImage
-          src={image?.src || undefined}
-          alt={image?.alt || ''}
+          {...photoProps(image, image?.alt || '')}
           className="h-full w-full"
           aspectRatio="auto"
+          priority
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[rgba(20,18,15,0.55)] via-[rgba(20,18,15,0.12)] to-[rgba(20,18,15,0.82)]" />
       </div>
@@ -265,8 +285,7 @@ export function ServiceCards({
                 className="grid items-center gap-6 bg-background p-4 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.15fr)] sm:p-6"
               >
                 <PlaceholderImage
-                  src={card.image?.src || undefined}
-                  alt={card.image?.alt || card.title || ''}
+                  {...photoProps(card.image, card.image?.alt || card.title || '')}
                   aspectRatio="3/4"
                   className="bg-[#d9d2c5]"
                 />
@@ -291,7 +310,7 @@ export function ServiceCards({
             {heading && <h2 className={cn(display, 'text-[clamp(40px,4.6vw,72px)] leading-none')}>{heading}</h2>}
           </div>
           <Link
-            href="/services"
+            href={localHref('/services')}
             className="border-b border-current pb-1.5 text-menu uppercase tracking-[0.28em]"
           >
             {eyebrow?.match(/[\u4e00-\u9fff]/) ? '全部服务' : 'All services'}
@@ -301,13 +320,12 @@ export function ServiceCards({
           {visible.map((card, index) => (
             <Link
               key={card.title || card.href || index}
-              href={card.href || '/services'}
+              href={localHref(card.href || '/services')}
               className="group flex flex-col gap-6 text-foreground"
             >
               <div className="aspect-[3/4] overflow-hidden bg-[#d9d2c5]">
                 <PlaceholderImage
-                  src={card.image?.src || undefined}
-                  alt={card.image?.alt || card.title || ''}
+                  {...photoProps(card.image, card.image?.alt || card.title || '')}
                   aspectRatio="auto"
                   className="h-full w-full motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105"
                 />
@@ -352,10 +370,10 @@ export function PageIntro({
       <section className={cn(photoHeroFrame, photoHeroMin)}>
         <div className="absolute inset-0">
           <PlaceholderImage
-            src={image?.src || undefined}
-            alt={image?.alt || ''}
+            {...photoProps(image, image?.alt || '')}
             className="h-full w-full"
             aspectRatio="auto"
+            priority
           />
           <div className={photoScrim} />
         </div>
@@ -470,13 +488,13 @@ export function CapabilityList({
             <Eyebrow>{eyebrow}</Eyebrow>
             {heading && <h2 className={cn(display, 'text-[clamp(40px,4.6vw,72px)] leading-none')}>{heading}</h2>}
           </div>
-          <Link href="/services" className="border-b border-current pb-1.5 text-menu uppercase tracking-[0.28em]">
+          <Link href={localHref('/services')} className="border-b border-current pb-1.5 text-menu uppercase tracking-[0.28em]">
             {heading?.match(/[\u4e00-\u9fff]/) ? '查看服务' : 'View services'}
           </Link>
         </div>
         <div className="border-b border-[#c9c0b0]">
           {list.map((item, index) => {
-            const href = list.length === capabilityHrefs.length ? capabilityHrefs[index] : undefined
+            const href = list.length === capabilityHrefs.length ? localHref(capabilityHrefs[index]) : undefined
             const row = (
               <>
                 <span className="font-serif text-[22px] font-light italic text-accent-tan">
@@ -536,8 +554,7 @@ export function SplitFeature({
         <div className={cn(wrap, 'grid items-center gap-16 lg:grid-cols-2 lg:gap-24')}>
           <div className="relative">
             <PlaceholderImage
-              src={image?.src || undefined}
-              alt={image?.alt || ''}
+              {...photoProps(image, image?.alt || '')}
               aspectRatio="3/4"
               className="bg-[#d9d2c5]"
             />
@@ -613,8 +630,7 @@ export function SplitFeature({
             <MarketingLinks links={links} />
           </div>
           <PlaceholderImage
-            src={image?.src || undefined}
-            alt={image?.alt || ''}
+            {...photoProps(image, image?.alt || '')}
             aspectRatio="square"
             className="bg-[#d9d2c5]"
           />
@@ -657,8 +673,7 @@ export function SplitFeature({
         </div>
         <div className="relative">
           <PlaceholderImage
-            src={image?.src || undefined}
-            alt={image?.alt || ''}
+            {...photoProps(image, image?.alt || '')}
             aspectRatio="3/4"
             className="bg-[#d9d2c5]"
           />
@@ -819,10 +834,10 @@ export function CtaBand({
       {photo && (
         <div className="absolute inset-0">
           <PlaceholderImage
-            src={image?.src || undefined}
-            alt={image?.alt || ''}
+            {...photoProps(image, image?.alt || '')}
             className="h-full w-full"
             aspectRatio="auto"
+            priority
           />
           <div className="absolute inset-0 bg-[rgba(22,20,17,0.68)]" />
         </div>
@@ -872,7 +887,7 @@ export function ServiceDetails({
           {list.map((service, index) => (
             <a
               key={service.anchor || service.title || index}
-              href={service.anchor ? `#${service.anchor}` : '/services'}
+              href={service.anchor ? `#${service.anchor}` : localHref('/services')}
               className="flex items-baseline gap-3 border-t border-border py-5 pr-4 text-menu uppercase tracking-[0.26em]"
             >
               <span className="font-serif text-base lowercase italic tracking-normal text-foreground">
@@ -890,8 +905,7 @@ export function ServiceDetails({
           className="scroll-mt-28 grid items-center gap-12 lg:grid-cols-2 lg:gap-24"
         >
           <PlaceholderImage
-            src={service.image?.src || undefined}
-            alt={service.image?.alt || service.title || ''}
+            {...photoProps(service.image, service.image?.alt || service.title || '')}
             aspectRatio="3/4"
             className={cn('bg-[#d9d2c5]', index % 2 === 1 && 'lg:order-2')}
           />
@@ -935,7 +949,7 @@ function ServiceAction({
   if (!text) return null
   return (
     <Link
-      href={relatedProjectHrefForAnchor(anchor) || '/enquiry'}
+      href={localHref(relatedProjectHrefForAnchor(anchor) || '/enquiry')}
       className="self-start border-b border-current pb-1.5 text-menu uppercase tracking-[0.28em]"
     >
       {text}
